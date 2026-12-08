@@ -1,23 +1,32 @@
 import { Link, NavLink, Outlet } from 'react-router'
+import { useAuth, useUsuario } from '@/modules/acceso/hooks/useAuth'
+import { NOMBRE_ROL } from '@/modules/acceso/models/usuario'
 
 const ENLACES = [
   { a: '/agente', texto: 'Agente' },
   { a: '/analisis', texto: 'Análisis' },
-  { a: '/aprobaciones', texto: 'Aprobaciones' },
+  { a: '/aprobaciones', texto: 'Aprobaciones', soloAdmin: true },
   { a: '/casos', texto: 'Casos' },
 ]
 
 /** Marco de las pantallas internas: menú a la izquierda o, en el celular, arriba. */
 export function ProtectedLayout() {
+  const { salir } = useAuth()
+  const usuario = useUsuario()
+  const enlaces = ENLACES.filter((enlace) => !enlace.soloAdmin || usuario.rol === 'ADMIN')
+
   return (
     <div className="flex min-h-dvh flex-col md:flex-row">
-      <header className="border-b border-linea bg-panel md:sticky md:top-0 md:h-dvh md:w-56 md:shrink-0 md:border-r md:border-b-0">
-        <Link to="/" className="flex items-center gap-2 px-5 pt-4 pb-2 text-lg font-extrabold md:py-6">
+      <header className="flex flex-wrap items-center justify-between border-b border-linea bg-panel md:sticky md:top-0 md:h-dvh md:w-56 md:shrink-0 md:flex-col md:flex-nowrap md:items-stretch md:border-r md:border-b-0">
+        <Link to="/" className="flex items-center gap-2 px-5 py-3 text-lg font-extrabold md:py-6">
           <img src="/favicon.svg" alt="" className="size-7" />
           Opinómetro
         </Link>
-        <nav aria-label="Principal" className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-col">
-          {ENLACES.map(({ a, texto }) => (
+        <nav
+          aria-label="Principal"
+          className="order-last flex w-full gap-1 overflow-x-auto px-3 pb-3 md:order-none md:flex-1 md:flex-col"
+        >
+          {enlaces.map(({ a, texto }) => (
             <NavLink
               key={a}
               to={a}
@@ -31,6 +40,17 @@ export function ProtectedLayout() {
             </NavLink>
           ))}
         </nav>
+        <div className="flex items-center gap-3 px-5 md:flex-col md:items-start md:gap-1 md:border-t md:border-linea md:py-4">
+          <div className="hidden text-sm md:block">
+            <p className="font-semibold break-words">{usuario.nombre}</p>
+            {usuario.nombre !== NOMBRE_ROL[usuario.rol] && (
+              <p className="text-tenue">{NOMBRE_ROL[usuario.rol]}</p>
+            )}
+          </div>
+          <button type="button" onClick={salir} className="min-h-11 text-sm font-semibold text-tenue hover:text-tinta">
+            Cerrar sesión
+          </button>
+        </div>
       </header>
       <main className="min-w-0 flex-1">
         <Outlet />
