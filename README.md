@@ -2,7 +2,7 @@
 
 Proyecto final de Tópicos y Programación Avanzada. Agrega un agente de inteligencia artificial a Opinómetro, el clasificador de reseñas de hoteles del primer parcial.
 
-**Estado:** funcionalidades completas y probadas; ver las [evidencias](evidencias/README.md). Falta el informe final.
+**Documentos:** [informe técnico](docs/proyecto-final/informe.md) y [evidencias de las pruebas](evidencias/README.md).
 
 ## Proyecto base
 
@@ -38,7 +38,7 @@ python -m venv backend\.venv
 .\backend\.venv\Scripts\python.exe -m nltk.downloader -d backend\.venv\nltk_data stopwords
 python -m venv agente\.venv
 .\agente\.venv\Scripts\python.exe -m pip install -r agente\requirements.txt
-npm install --prefix frontend
+npm ci --prefix frontend
 ```
 
 ### Base de datos
@@ -47,6 +47,8 @@ npm install --prefix frontend
 psql -h 127.0.0.1 -U postgres -f base_datos/00_crear_bases.sql
 Copy-Item backend\.env.example backend\.env
 ```
+
+Si PowerShell no reconoce `psql`, agrega antes su carpeta: `$env:Path += ';C:\Program Files\PostgreSQL\18\bin'`.
 
 El primer comando pide la clave de `postgres` y luego la que tendrá el usuario nuevo `opinometro`. Después, completa `backend\.env`: en `DB_PASSWORD` va esta última, y los comentarios explican los demás valores.
 
@@ -75,6 +77,8 @@ Cada comando en su propia terminal:
 .\iniciar.ps1 agente      # http://127.0.0.1:8001/docs
 .\iniciar.ps1 frontend    # http://127.0.0.1:5173
 ```
+
+Abre <http://127.0.0.1:5173> y entra con el correo y la clave de `backend\.env`: `ADMIN_*` para el administrador o `RECEPCION_*` para el recepcionista.
 
 Si PowerShell bloquea el script: `powershell -ExecutionPolicy Bypass -File .\iniciar.ps1 backend`.
 

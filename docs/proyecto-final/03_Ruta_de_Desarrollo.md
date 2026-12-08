@@ -355,14 +355,14 @@ Los casos 1 a 5 son obligatorios. Los resultados completos están en [evidencias
 
 ## Guion de la defensa (dos minutos, con preguntas)
 
-**Preparación:** PostgreSQL y los tres servicios encendidos, un navegador como recepcionista y otro como administrador. Deja una ejecución completa guardada por si falla internet.
+**Preparación:** PostgreSQL y los tres servicios encendidos, un navegador como recepcionista y otro como administrador. **Envía el caso 1 antes de entrar y déjalo pendiente**, porque Gemini puede tardar casi un minuto. Ten abiertas las capturas de `evidencias/` por si falla internet.
 
 | Tiempo | Qué mostrar | Qué decir |
 |---|---|---|
 | 0:00–0:15 | Chat | «Mi agente atiende reseñas de hotel usando el clasificador del primer parcial» |
-| 0:15–0:40 | Enviar el caso 1 | «El **Router** lo dirige al especialista, que por **Tool use** llama a mi clasificador: negativo» |
-| 0:40–1:00 | Aprobar como administrador | «Propone un descuento, pero **Human in the loop** lo detiene hasta que alguien decida» |
-| 1:00–1:15 | Traza | «Aquí quedan la ruta, las herramientas y la decisión» |
+| 0:15–0:40 | El caso 1, ya enviado | «El **Router** lo dirige al especialista, que por **Tool use** llama a mi clasificador: negativo» |
+| 0:40–0:55 | Aprobar como administrador, sin esperar la respuesta | «Propone un descuento, pero **Human in the loop** lo detiene hasta que alguien decida» |
+| 0:55–1:15 | Traza, desde el chat del recepcionista | «Aquí quedan la ruta, las herramientas y la decisión» |
 | 1:15–2:00 | — | Preguntas |
 
 **Preguntas probables**
