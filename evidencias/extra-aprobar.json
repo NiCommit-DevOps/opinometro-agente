@@ -4,12 +4,12 @@
   "mensaje": "Reserva R-102. El baño estaba sucio, el aire acondicionado no funcionó en toda la noche y nadie nos dio una solución. Pésimo servicio.",
   "ruta": "resenas",
   "estado": "RESPONDIDO",
-  "creada_en": "2026-12-08T09:43:37.989955-04:00",
-  "confianza_ruta": 0.95,
-  "respuesta": "Sentimiento: Negativo (probabilidad 0.9845)\nNúmero de caso: 2\nPolíticas utilizadas: Limpieza, equipos averiados y compensaciones.\nCompensación aplicada: 20% de descuento aprobado por la administración.\n\nBorrador para el huésped:\nEstimado huésped, lamentamos profundamente los inconvenientes con la limpieza del baño y el funcionamiento del aire acondicionado durante su estancia, así como la falta de solución oportuna. Para compensar esta mala experiencia, hemos registrado su caso (R-102) y aplicado un descuento del 20% en su reserva. Agradecemos sus comentarios y esperamos recibirle nuevamente para brindarle el servicio de excelencia que merece.",
-  "tokens_entrada": 7179,
-  "tokens_salida": 1142,
-  "costo_usd": 0.005008,
+  "creada_en": "2026-12-08T13:52:39.659278-04:00",
+  "confianza_ruta": 1,
+  "respuesta": "Sentimiento: Negativo (probabilidad 0.9845)\nNúmero de caso: 2\nPolíticas usadas: Limpieza, equipos averiados y compensaciones.\nBorrador para el huésped: Estimado huésped, lamentamos profundamente los inconvenientes con la limpieza del baño y el fallo en el aire acondicionado durante su estancia, así como la falta de una respuesta oportuna. Queremos informarle que se ha aplicado un 20 por ciento de descuento en su reserva como compensación. Agradecemos sus comentarios para mejorar nuestro servicio y esperamos recibirle nuevamente para brindarle la experiencia que merece.",
+  "tokens_entrada": 7302,
+  "tokens_salida": 1271,
+  "costo_usd": 0.005369,
   "pasos": [
     {
       "orden": 1,
@@ -18,12 +18,12 @@
       "nivel": null,
       "entrada": null,
       "resultado": {
-        "motivo": "El empleado comparte la queja y reseña de un huésped sobre una reserva específica.",
+        "motivo": "El empleado comparte la queja de un huésped sobre la reserva R-102.",
         "destino": "resenas",
-        "confianza": 0.95
+        "confianza": 1
       },
-      "duracion_ms": 5185,
-      "creado_en": "2026-12-08T09:43:43.180313-04:00"
+      "duracion_ms": 3824,
+      "creado_en": "2026-12-08T13:52:43.486753-04:00"
     },
     {
       "orden": 2,
@@ -38,8 +38,8 @@
         "probabilidad": 0.9845,
         "requiere_revision_humana": false
       },
-      "duracion_ms": 6,
-      "creado_en": "2026-12-08T09:43:44.245328-04:00"
+      "duracion_ms": 29,
+      "creado_en": "2026-12-08T13:52:59.084664-04:00"
     },
     {
       "orden": 3,
@@ -54,7 +54,7 @@
         "seccion": "limpieza"
       },
       "duracion_ms": 0,
-      "creado_en": "2026-12-08T09:43:48.216321-04:00"
+      "creado_en": "2026-12-08T13:53:10.215135-04:00"
     },
     {
       "orden": 4,
@@ -69,7 +69,7 @@
         "seccion": "equipos_averiados"
       },
       "duracion_ms": 0,
-      "creado_en": "2026-12-08T09:43:48.218315-04:00"
+      "creado_en": "2026-12-08T13:53:10.216904-04:00"
     },
     {
       "orden": 5,
@@ -84,7 +84,7 @@
         "seccion": "compensaciones"
       },
       "duracion_ms": 0,
-      "creado_en": "2026-12-08T09:43:48.219926-04:00"
+      "creado_en": "2026-12-08T13:53:10.218233-04:00"
     },
     {
       "orden": 6,
@@ -99,8 +99,8 @@
         "estado": "registrado",
         "caso_id": 2
       },
-      "duracion_ms": 11,
-      "creado_en": "2026-12-08T09:43:55.898549-04:00"
+      "duracion_ms": 27,
+      "creado_en": "2026-12-08T13:53:26.523918-04:00"
     },
     {
       "orden": 7,
@@ -108,12 +108,12 @@
       "nombre": "aplicar_compensacion",
       "nivel": "APROBAR",
       "entrada": {
-        "motivo": "Hubo problemas tanto de limpieza como de equipo averiado (aire acondicionado) sin solución, lo cual según la política de compensaciones da derecho a un 20% de descuento.",
+        "motivo": "Problemas de limpieza y equipos averiados según las políticas del hotel.",
         "porcentaje": 20
       },
       "resultado": null,
       "duracion_ms": null,
-      "creado_en": "2026-12-08T09:43:55.900520-04:00"
+      "creado_en": "2026-12-08T13:53:26.525684-04:00"
     },
     {
       "orden": 8,
@@ -127,7 +127,7 @@
         "porcentaje_aplicado": 20
       },
       "duracion_ms": null,
-      "creado_en": "2026-12-08T09:43:58.330128-04:00"
+      "creado_en": "2026-12-08T13:53:31.223570-04:00"
     },
     {
       "orden": 9,
@@ -139,7 +139,7 @@
         "porcentaje_aplicado": 20
       },
       "duracion_ms": null,
-      "creado_en": "2026-12-08T09:43:58.331372-04:00"
+      "creado_en": "2026-12-08T13:53:31.225057-04:00"
     }
   ]
 }

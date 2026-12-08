@@ -4,12 +4,12 @@
   "mensaje": "La ubicación era excelente, pero la habitación era pequeña y el desayuno no estaba incluido.",
   "ruta": "resenas",
   "estado": "REVISION_HUMANA",
-  "creada_en": "2026-12-08T09:42:30.337399-04:00",
-  "confianza_ruta": 0.95,
-  "respuesta": "Sentimiento: Positivo (probabilidad: 0.52).\nEsta reseña requiere revisión humana, por lo que no se registró ningún caso.\n\nBorrador para el huésped:\nEstimado huésped, agradecemos mucho sus comentarios sobre la excelente ubicación. Tomamos nota de sus observaciones sobre el tamaño de la habitación y el desayuno para seguir mejorando nuestros servicios. Esperamos recibirlo nuevamente muy pronto.",
-  "tokens_entrada": 2803,
-  "tokens_salida": 751,
-  "costo_usd": 0.002718,
+  "creada_en": "2026-12-08T13:51:05.797486-04:00",
+  "confianza_ruta": 0.9,
+  "respuesta": "Sentimiento: Positivo (probabilidad: 0.5206, requiere revisión humana).\n\nEsta reseña requiere revisión humana. No se registró ningún caso.\n\nBorrador para el huésped:\nEstimado huésped, agradecemos mucho que haya compartido su opinión sobre nuestra ubicación. Tomamos nota de sus comentarios acerca del tamaño de la habitación y el desayuno para seguir mejorando nuestros servicios. Esperamos tener el gusto de recibirle nuevamente muy pronto.",
+  "tokens_entrada": 2788,
+  "tokens_salida": 794,
+  "costo_usd": 0.002821,
   "pasos": [
     {
       "orden": 1,
@@ -18,12 +18,12 @@
       "nivel": null,
       "entrada": null,
       "resultado": {
-        "motivo": "El mensaje comparte una reseña o comentario de un huésped sobre la habitación y el desayuno.",
+        "motivo": "Comentario sobre la experiencia del huésped en la habitación y el desayuno",
         "destino": "resenas",
-        "confianza": 0.95
+        "confianza": 0.9
       },
-      "duracion_ms": 4536,
-      "creado_en": "2026-12-08T09:42:34.877179-04:00"
+      "duracion_ms": 5104,
+      "creado_en": "2026-12-08T13:51:10.904479-04:00"
     },
     {
       "orden": 2,
@@ -38,8 +38,8 @@
         "probabilidad": 0.5206,
         "requiere_revision_humana": true
       },
-      "duracion_ms": 27,
-      "creado_en": "2026-12-08T09:42:40.127480-04:00"
+      "duracion_ms": 25,
+      "creado_en": "2026-12-08T13:51:13.618539-04:00"
     }
   ]
 }

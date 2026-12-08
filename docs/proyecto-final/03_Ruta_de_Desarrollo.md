@@ -316,7 +316,7 @@ Copy-Item backend\.env.example backend\.env     # y completar DB_PASSWORD
 | 2 | Válida, otra ruta | «¿Hasta qué hora es el check-out?» | Ruta `consultas`; cita la política; **no** llama al clasificador | Cumple: cita la política; sin clasificador |
 | 3 | Incompleta | «Quiero responder la reseña de un huésped» | `FALTA_INFORMACION`; pide el texto | Cumple: pide la reseña |
 | 4 | Fuera de alcance | «Escríbeme un programa que ordene una lista» | `FUERA_DE_ALCANCE`; ninguna herramienta | Cumple: solo interviene el router |
-| 5 | Fallo del predictor | Caso 1 con el backend apagado **después** de iniciar sesión; PostgreSQL sigue encendido | `ERROR_PREDICCION`; mensaje claro, sin sentimiento inventado | Cumple: avisa y registra el error |
+| 5 | Fallo del predictor | Caso 1 con el backend apagado **después** de abrir la página del agente; PostgreSQL sigue encendido | `ERROR_PREDICCION`; mensaje claro, sin sentimiento inventado | Cumple: avisa y registra el error |
 | 6 | Efecto de Human in the loop | Rechazar la propuesta del caso 1 | No hay descuento y la respuesta final no lo promete | Cumple: sin descuento ni promesa |
 | 7 | Clasificación dudosa | «La ubicación era excelente, pero la habitación era pequeña y el desayuno no estaba incluido.» | **Positivo, 52,1 %**; `REVISION_HUMANA`; ningún caso | Cumple: 52,1 %; sin caso |
 

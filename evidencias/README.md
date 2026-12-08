@@ -16,6 +16,8 @@ Casos ejecutados el 8 de diciembre de 2026 desde la aplicación web, con el mode
 
 **Adicional, aprobar:** al repetir el caso 1 y aprobar la propuesta, se aplicó el 20 %. Ver el [chat](extra-aprobar.png), la [traza](extra-aprobar-traza.png), su [JSON](extra-aprobar.json) y la [lista de casos](extra-casos.png). La probabilidad fue 98,5 % porque esa vez el agente incluyó «Reserva R-102.» en el texto que clasificó.
 
+**La aplicación:** la [portada](inicio.png) del primer parcial, con la bolita del agente, y una [reseña analizada que se envía al chat](bolita.png).
+
 ## Exactitud del router
 
 Clasificó bien **16 de 16** mensajes etiquetados. El detalle está en [router.txt](router.txt).

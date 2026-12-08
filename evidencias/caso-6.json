@@ -4,12 +4,12 @@
   "mensaje": "Reserva R-102. El baño estaba sucio, el aire acondicionado no funcionó en toda la noche y nadie nos dio una solución. Pésimo servicio.",
   "ruta": "resenas",
   "estado": "RESPONDIDO",
-  "creada_en": "2026-12-08T09:42:45.117304-04:00",
+  "creada_en": "2026-12-08T13:51:23.537821-04:00",
   "confianza_ruta": 0.95,
-  "respuesta": "Sentimiento: Negativo (probabilidad 97.65%).\nNúmero de caso: 1.\nPolíticas consultadas: limpieza, equipos_averiados y compensaciones.\nNota de compensación: El administrador rechazó el descuento solicitado, por lo que no se aplicó compensación.\n\nBorrador para el huésped:\nEstimado huésped, le pedimos nuestras más sinceras disculpas por el estado en el que encontró el baño y por la falla del aire acondicionado durante toda la noche sin recibir una solución adecuada. Lamentamos enormemente este fallo en nuestro servicio y estamos tomando las medidas necesarias para que no vuelva a ocurrir.",
-  "tokens_entrada": 7225,
+  "respuesta": "Sentimiento: Negativo (probabilidad: 0.9765)\nNúmero de caso: 1\nPolíticas usadas: Limpieza, equipos averiados y compensaciones.\n\nBorrador para el huésped:\nEstimado huésped, le pedimos una sincera disculpa por los inconvenientes con la limpieza del baño y el aire acondicionado durante su estancia, así como por la falta de solución oportuna. Hemos registrado su caso bajo el número 1 para darle el seguimiento adecuado. Agradecemos sus comentarios, ya que nos ayudan a mejorar nuestro servicio.",
+  "tokens_entrada": 7575,
   "tokens_salida": 1227,
-  "costo_usd": 0.005235,
+  "costo_usd": 0.00534,
   "pasos": [
     {
       "orden": 1,
@@ -18,12 +18,12 @@
       "nivel": null,
       "entrada": null,
       "resultado": {
-        "motivo": "El mensaje comparte la queja de un huésped sobre su estancia y reserva.",
+        "motivo": "El mensaje comparte la queja de un huésped sobre una reserva específica para ser atendida.",
         "destino": "resenas",
         "confianza": 0.95
       },
-      "duracion_ms": 10871,
-      "creado_en": "2026-12-08T09:42:55.992355-04:00"
+      "duracion_ms": 9196,
+      "creado_en": "2026-12-08T13:51:32.737674-04:00"
     },
     {
       "orden": 2,
@@ -38,8 +38,8 @@
         "probabilidad": 0.9765,
         "requiere_revision_humana": false
       },
-      "duracion_ms": 25,
-      "creado_en": "2026-12-08T09:42:57.822333-04:00"
+      "duracion_ms": 6,
+      "creado_en": "2026-12-08T13:51:49.742406-04:00"
     },
     {
       "orden": 3,
@@ -54,7 +54,7 @@
         "seccion": "compensaciones"
       },
       "duracion_ms": 0,
-      "creado_en": "2026-12-08T09:43:08.363041-04:00"
+      "creado_en": "2026-12-08T13:51:52.396388-04:00"
     },
     {
       "orden": 4,
@@ -69,7 +69,7 @@
         "seccion": "limpieza"
       },
       "duracion_ms": 0,
-      "creado_en": "2026-12-08T09:43:08.365000-04:00"
+      "creado_en": "2026-12-08T13:51:52.398516-04:00"
     },
     {
       "orden": 5,
@@ -84,7 +84,7 @@
         "seccion": "equipos_averiados"
       },
       "duracion_ms": 0,
-      "creado_en": "2026-12-08T09:43:08.366614-04:00"
+      "creado_en": "2026-12-08T13:51:52.400169-04:00"
     },
     {
       "orden": 6,
@@ -92,15 +92,15 @@
       "nombre": "registrar_caso",
       "nivel": "NOTIFICAR",
       "entrada": {
-        "resumen": "Baño sucio y aire acondicionado averiado toda la noche sin solución",
+        "resumen": "Baño sucio y aire acondicionado averiado sin solución durante la noche",
         "codigo_reserva": "R-102"
       },
       "resultado": {
         "estado": "registrado",
         "caso_id": 1
       },
-      "duracion_ms": 22,
-      "creado_en": "2026-12-08T09:43:14.941796-04:00"
+      "duracion_ms": 32,
+      "creado_en": "2026-12-08T13:52:12.286432-04:00"
     },
     {
       "orden": 7,
@@ -108,12 +108,12 @@
       "nombre": "aplicar_compensacion",
       "nivel": "APROBAR",
       "entrada": {
-        "motivo": "Ocurrieron ambos problemas: limpieza deficiente y equipo averiado sin solución, según la política de compensaciones.",
+        "motivo": "Ocurrieron problemas de limpieza (baño sucio) y un equipo averiado (aire acondicionado), por lo que según la política de compensaciones corresponde un 20%.",
         "porcentaje": 20
       },
       "resultado": null,
       "duracion_ms": null,
-      "creado_en": "2026-12-08T09:43:14.944047-04:00"
+      "creado_en": "2026-12-08T13:52:12.288519-04:00"
     },
     {
       "orden": 8,
@@ -128,7 +128,7 @@
         "motivo_del_administrador": "El huésped ya recibió una atención."
       },
       "duracion_ms": null,
-      "creado_en": "2026-12-08T09:43:19.490871-04:00"
+      "creado_en": "2026-12-08T13:52:18.462481-04:00"
     }
   ]
 }
