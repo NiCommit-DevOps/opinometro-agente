@@ -54,22 +54,20 @@ Move-Item api, src, data, notebooks, descargar_datos.py, requirements.txt backen
 
 `feat(bd): crear esquemas y tablas en PostgreSQL`
 
-**Archivos:** `base_datos/01_tablas.sql`, `backend/app/config.py`, `backend/app/base_datos.py`, `backend/.env.example`.
+**Archivos:** `base_datos/00_crear_bases.sql`, `base_datos/01_tablas.sql`, `backend/app/config.py`, `backend/app/base_datos.py`, `backend/.env.example`, `backend/pruebas/`.
 
 ```powershell
-psql -U postgres -c "CREATE ROLE opinometro LOGIN PASSWORD 'tu_clave'"
-psql -U postgres -c "CREATE DATABASE opinometro OWNER opinometro"
-psql -U postgres -c "CREATE DATABASE opinometro_pruebas OWNER opinometro"
-psql -U opinometro -d opinometro -v ON_ERROR_STOP=1 -f base_datos/01_tablas.sql
-psql -U opinometro -d opinometro_pruebas -v ON_ERROR_STOP=1 -f base_datos/01_tablas.sql
+psql -h 127.0.0.1 -U postgres -f base_datos/00_crear_bases.sql
+Copy-Item backend\.env.example backend\.env     # y completar DB_PASSWORD
+.\iniciar.ps1 tests
 ```
 
 **Pasos**
 1. Escribir en el SQL los esquemas `backend` y `agente`, con sus tablas y reglas (ver [02_Arquitectura.md](02_Arquitectura.md), sección 5).
 2. Conectar SQLAlchemy con `pool_pre_ping=True`, que se recupera si PostgreSQL se reinicia.
-3. En las pruebas, negarse a correr si la base no se llama `opinometro_pruebas`.
+3. Hacer que las pruebas usen siempre `opinometro_pruebas`.
 
-**Verificación:** `psql -U opinometro -d opinometro -c "\dt backend.*"` lista 3 tablas, y `agente.*`, 4.
+**Verificación:** pasan 39 pruebas: las 28 del primer parcial y 11 que comprueban las tablas y sus reglas.
 
 **Cómo explicarlo:** «Cada servicio tiene su esquema, y PostgreSQL impide dos descuentos para un mismo caso».
 

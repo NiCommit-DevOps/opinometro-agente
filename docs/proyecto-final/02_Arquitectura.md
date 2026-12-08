@@ -39,7 +39,8 @@ Proyecto Agente IA/             → Raíz del repositorio
 ├── agente/                     → Sección 3
 ├── frontend/                   → Sección 4
 ├── base_datos/                 → Sección 5
-│   └── 01_tablas.sql
+│   ├── 00_crear_bases.sql     → Usuario y bases (una sola vez)
+│   └── 01_tablas.sql          → Esquemas, tablas y reglas
 ├── docs/
 │   └── proyecto-final/         → Estos documentos e informe.md
 ├── evidencias/                 → Casos ejecutados y sus trazas
@@ -222,6 +223,7 @@ El prompt orienta; estas reglas se cumplen aunque el modelo se equivoque.
 
 | Estado | Significado |
 |---|---|
+| `EN_PROCESO` | Todavía no terminó |
 | `RESPONDIDO` | Terminó con una respuesta |
 | `FALTA_INFORMACION` | Pidió un dato y espera |
 | `FUERA_DE_ALCANCE` | No corresponde al agente |
@@ -393,11 +395,12 @@ Las fechas usan `TIMESTAMPTZ`. Las pruebas automáticas usan otra base, `opinome
 | Variable | Backend | Agente | Frontend | Ejemplo |
 |---|---|---|---|---|
 | `JWT_SECRETO` | Sí | Sí, **el mismo** | No | 32 caracteres aleatorios o más |
-| `BASE_DATOS_URL` | Sí | Sí | No | `postgresql+psycopg://opinometro:clave@127.0.0.1:5432/opinometro` |
+| `DB_HOST`, `DB_PORT`, `DB_NAME` | Sí | Sí | No | `127.0.0.1`, `5432`, `opinometro` |
+| `DB_USERNAME`, `DB_PASSWORD` | Sí | Sí | No | `opinometro` y su clave |
 | `ORIGENES_PERMITIDOS` | Sí | Sí | No | `http://127.0.0.1:5173` |
 | `ANTHROPIC_API_KEY` | No | Sí | **Nunca** | — |
 | `MODELO`, `MODELO_RAPIDO` | No | Sí | No | `claude-sonnet-5-5`, `claude-haiku-5-5` |
 | `BACKEND_URL` | No | Sí | No | `http://127.0.0.1:8000` |
 | `VITE_BACKEND_URL`, `VITE_AGENTE_URL` | No | No | Sí | `http://127.0.0.1:8000`, `http://127.0.0.1:8001` |
 
-Los `.env` van en `.gitignore`; solo se sube `.env.example`. Si la clave de PostgreSQL tiene símbolos como `@` o `/`, hay que codificarlos en la URL; lo más simple es usar letras y números.
+Los `.env` van en `.gitignore`; solo se sube `.env.example`.

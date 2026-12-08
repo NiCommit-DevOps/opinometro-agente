@@ -22,18 +22,28 @@ El primer commit incorpora ese código; todo lo demás es del proyecto final.
 | Carpeta | Contenido |
 |---|---|
 | `backend/` | `api/`, `src/`, `data/` y `notebooks/` del primer parcial; `app/` es lo nuevo |
+| `base_datos/` | Scripts SQL de PostgreSQL |
 | `frontend/` | Interfaz del primer parcial |
 | `docs/proyecto-final/` | Documentación del proyecto final |
 
 ## Instalación en Windows
 
-Requiere Python 3.12. Desde la raíz del repositorio:
+Requiere Python 3.12 y PostgreSQL 18. Desde la raíz del repositorio:
 
 ```powershell
 python -m venv backend\.venv
 .\backend\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
 .\backend\.venv\Scripts\python.exe -m nltk.downloader -d backend\.venv\nltk_data stopwords
 ```
+
+### Base de datos
+
+```powershell
+psql -h 127.0.0.1 -U postgres -f base_datos/00_crear_bases.sql
+Copy-Item backend\.env.example backend\.env
+```
+
+El primer comando pide la clave de `postgres` y luego la que tendrá el usuario nuevo `opinometro`. Después, escribe esta última en `DB_PASSWORD`, dentro de `backend\.env`.
 
 ## Ejecución
 
@@ -51,3 +61,5 @@ Si PowerShell bloquea el script: `powershell -ExecutionPolicy Bypass -File .\ini
 ```powershell
 .\iniciar.ps1 tests
 ```
+
+Usan la base `opinometro_pruebas`, para no alterar los datos de la demostración.
