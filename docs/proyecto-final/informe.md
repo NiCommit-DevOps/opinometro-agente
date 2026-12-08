@@ -59,7 +59,7 @@ flowchart TD
     EG --> RESP
 ```
 
-El sistema tiene tres partes: un **frontend** en React, un **backend** con el modelo del primer parcial y los casos, y el **agente**, que se comunica con Gemini. Backend y agente son servicios separados: si el primero falla, el agente puede avisarlo. El detalle está en la [arquitectura](02_Arquitectura.md).
+El sistema tiene tres partes: un **frontend** (la página del primer parcial, con su diseño, más las pantallas del agente en React), un **backend** con el modelo del primer parcial y los casos, y el **agente**, que se comunica con Gemini. Backend y agente son servicios separados: si el primero falla, el agente puede avisarlo. El detalle está en la [arquitectura](02_Arquitectura.md).
 
 ## 3. Patrones elegidos
 

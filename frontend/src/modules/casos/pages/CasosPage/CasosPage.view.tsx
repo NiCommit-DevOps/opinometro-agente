@@ -1,3 +1,4 @@
+import { EncabezadoPagina } from '@/shared/components/layout/EncabezadoPagina'
 import { AvisoError } from '@/shared/components/ui/AvisoError'
 import { Badge } from '@/shared/components/ui/Badge'
 import { Loader } from '@/shared/components/ui/Loader'
@@ -9,11 +10,10 @@ export function CasosPage() {
   const { casos, error, recargar, abierto, abrir, cerrar } = useCasosPage()
 
   return (
-    <section className="mx-auto grid w-full max-w-3xl gap-5 px-4 py-5 md:px-8">
-      <div>
-        <h1 className="text-2xl font-bold">Casos</h1>
-        <p className="mt-1 text-tenue">Reclamos que registró el agente.</p>
-      </div>
+    <section className="mx-auto grid w-full max-w-[1440px] gap-8 px-[6%] py-12 md:py-16">
+      <EncabezadoPagina antetitulo="Casos" titulo="Lo que hay" enfasis="por resolver.">
+        Reclamos que registró el agente.
+      </EncabezadoPagina>
 
       {error && <AvisoError mensaje={error} alReintentar={recargar} />}
       {!casos && !error && <Loader texto="Cargando casos…" />}
@@ -26,7 +26,7 @@ export function CasosPage() {
               <button
                 type="button"
                 onClick={() => abrir(caso.id)}
-                className="grid w-full gap-1 px-2 py-3 text-left transition-colors hover:bg-panel"
+                className="grid w-full gap-1 px-2 py-5 text-left transition-colors hover:bg-panel"
               >
                 <span className="flex flex-wrap items-center gap-2">
                   <span className="font-semibold">Caso {caso.id}</span>

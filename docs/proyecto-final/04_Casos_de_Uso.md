@@ -96,13 +96,13 @@ Autentica al usuario con correo y contraseña. El backend emite un JWT que acept
 
 **Prioridad:** Alta
 
-**Backend / Frontend:** `backend/api` (código del primer parcial, sin cambios) / `modules/opinometro`
+**Backend / Frontend:** `backend/api` (código del primer parcial, sin cambios) / `frontend/opinometro`
 
 ### Descripción funcional
 
 Conserva la función del primer parcial: clasificar una reseña y ver su probabilidad. Agrega el botón **«Enviar al agente»**, con el que se cumple el requisito de acceder al agente desde la aplicación web. Aquí no interviene Gemini.
 
-**Precondición:** sesión iniciada y backend encendido.
+**Precondición:** backend encendido. La sesión solo hace falta para hablar con el agente.
 
 **Postcondición:** se muestra el resultado; no se guarda nada.
 
@@ -113,7 +113,7 @@ Conserva la función del primer parcial: clasificar una reseña y ver su probabi
    - El usuario escribe una reseña de hasta 2000 caracteres, que se envía en `texto`.
    - El modelo (TF-IDF + Regresión Logística) devuelve `sentimiento`, `probabilidad` y `modo`.
 3. **Mostrar el resultado:** sentimiento y porcentaje. Si es menor que 70 %, se advierte que no es concluyente.
-4. **Enviar al agente:** abre `/agente` con la reseña ya escrita. El usuario puede agregar el código de reserva antes de enviarla.
+4. **Enviar al agente:** abre la bolita con la reseña ya escrita. El usuario puede agregar el código de reserva antes de enviarla.
 
 ### Flujos alternativos y excepciones
 

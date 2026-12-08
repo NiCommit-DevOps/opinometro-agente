@@ -20,9 +20,9 @@ export function BolitaChat() {
         aria-label={abierto ? 'Cerrar el chat' : 'Abrir el chat con el agente'}
         aria-expanded={abierto}
         onClick={chat.alternar}
-        className="fixed right-4 bottom-4 z-20 grid size-14 place-items-center rounded-full bg-menta text-fondo transition-transform hover:scale-105 active:scale-95 md:right-6 md:bottom-6"
+        className="fixed right-4 bottom-[22px] z-20 grid h-[60px] w-[66px] -rotate-6 place-items-center rounded-[31%] bg-linear-135 from-[#b0ffe9] via-[#58bca7] via-70% to-[#2f8274] text-fondo shadow-[inset_2px_2px_6px_#ffffff5c,inset_-5px_-5px_10px_#0004,0_10px_26px_#0008] transition-transform after:absolute after:right-2.5 after:-bottom-2 after:h-[17px] after:w-[18px] after:bg-[#4aa392] after:[clip-path:polygon(0_0,100%_0,100%_100%)] hover:scale-105 active:scale-95 md:right-6 md:bottom-[30px]"
       >
-        {chat.enviando && !abierto ? <Loader /> : <Icono cerrar={abierto} />}
+        {chat.enviando && !abierto ? <Loader /> : <Carita />}
       </button>
 
       {abierto && (
@@ -32,10 +32,12 @@ export function BolitaChat() {
           aria-label="Chat con el agente"
           onKeyDown={chat.alPresionarTecla}
           onClick={chat.alHacerClic}
-          className="fixed inset-0 z-30 flex flex-col bg-panel md:inset-auto md:right-6 md:bottom-24 md:h-[min(40rem,calc(100dvh-8rem))] md:w-[26rem] md:rounded-xl md:border md:border-linea"
+          className="fixed inset-0 z-30 flex flex-col bg-panel md:inset-auto md:right-6 md:bottom-28 md:h-[min(40rem,calc(100dvh-8rem))] md:w-[26rem] md:rounded-xl md:border md:border-linea"
         >
           <div className="flex items-center gap-1 border-b border-linea py-1 pr-2 pl-4">
-            <h2 className="flex-1 font-bold">Agente</h2>
+            <h2 className="flex-1 text-xl">
+              El <em>agente</em>
+            </h2>
             {!chat.vacio && (
               <button type="button" disabled={chat.enviando} onClick={() => chat.empezarDeNuevo()} className={ACCION}>
                 Nueva
@@ -60,21 +62,15 @@ export function BolitaChat() {
   )
 }
 
-function Icono({ cerrar }: { cerrar: boolean }) {
+/** La carita de la portada. */
+function Carita() {
   return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="size-6"
-    >
-      <path
-        d={cerrar ? 'M6 6l12 12M18 6L6 18' : 'M21 12a8 8 0 0 1-8 8H4l2.3-3.1A8 8 0 1 1 21 12ZM9 12h.01M13 12h.01M17 12h.01'}
-      />
-    </svg>
+    <span aria-hidden="true" className="flex flex-col items-center gap-1">
+      <span className="flex gap-4">
+        <span className="h-2 w-[5px] rounded-full bg-[#144139]" />
+        <span className="h-2 w-[5px] rounded-full bg-[#144139]" />
+      </span>
+      <span className="h-[11px] w-5 rounded-b-full border-[3px] border-t-0 border-[#164c40]" />
+    </span>
   )
 }

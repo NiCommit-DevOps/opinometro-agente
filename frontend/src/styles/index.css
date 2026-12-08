@@ -2,12 +2,13 @@
 
 /* Colores de Opinómetro, tomados del primer parcial */
 @theme {
-  --font-sans: 'Manrope Variable', sans-serif;
+  --font-sans: 'DM Sans', sans-serif;
+  --font-titulo: 'Manrope Variable', sans-serif;
 
   --color-fondo: #0c1114;
   --color-panel: #131c20;
   --color-relieve: #1c282d;
-  --color-linea: #2b383d;
+  --color-linea: #2a3033;
   --color-tinta: #f2efe6;
   --color-tenue: #9aabae;
   --color-menta: #80e5cf;
@@ -22,6 +23,21 @@
 
   body {
     @apply bg-fondo text-tinta antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-titulo);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+  }
+
+  em {
+    font-family: Georgia, serif;
+    font-weight: 400;
+    color: var(--color-menta);
   }
 
   button:not(:disabled) {

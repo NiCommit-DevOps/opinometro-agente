@@ -13,8 +13,8 @@ export function BurbujaMensaje({ mensaje }: { mensaje: MensajeChat }) {
     <li className={`flex flex-col gap-1.5 ${esUsuario ? 'items-end' : 'items-start'}`}>
       <span className="sr-only">{esUsuario ? 'Tú:' : 'Agente:'}</span>
       <p
-        className={`max-w-[90%] rounded-xl px-4 py-3 leading-relaxed break-words whitespace-pre-wrap md:max-w-[80%] ${
-          esUsuario ? 'bg-relieve' : 'border border-linea bg-panel'
+        className={`max-w-[90%] rounded-xl px-4 py-3 leading-relaxed break-words whitespace-pre-wrap md:max-w-[min(80%,44rem)] ${
+          esUsuario ? 'bg-relieve' : 'border border-menta/25 bg-[#1a302b]'
         }`}
       >
         {content}

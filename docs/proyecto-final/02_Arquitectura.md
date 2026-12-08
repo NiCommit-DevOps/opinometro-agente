@@ -326,12 +326,9 @@ frontend/
     │   │       ├── ChatPage/        → BurbujaMensaje, TarjetaClasificacion, EstadoBadge
     │   │       ├── AprobacionesPage/ → PropuestaCard (acción y por qué la propone), DecisionModal
     │   │       └── TrazaPage/       → LineaDeTiempo
-    │   ├── casos/                   → CU06
-    │   │   ├── models/  services/  hooks/
-    │   │   └── pages/CasosPage/
-    │   └── opinometro/              → CU02
-    │       ├── models/  services/
-    │       └── pages/AnalisisPage/       → Análisis y botón «Enviar al agente»
+    │   └── casos/                   → CU06
+    │       ├── models/  services/  hooks/
+    │       └── pages/CasosPage/
     └── shared/
         └── components/
             ├── layout/ProtectedLayout.tsx
@@ -340,6 +337,8 @@ frontend/
 
 Cada página conserva tu separación en `Pagina.ts` (lógica) y `Pagina.view.tsx` (vista).
 
+Las rutas de React van después de `/agente.html#`; `/` es la página del primer parcial.
+
 | Ruta | Página | Rol |
 |---|---|---|
 | `/login` | LoginPage | Público |
@@ -347,12 +346,13 @@ Cada página conserva tu separación en `Pagina.ts` (lógica) y `Pagina.view.tsx
 | `/aprobaciones` | AprobacionesPage | A |
 | `/casos` | CasosPage | A, RC |
 | `/ejecuciones/:id` | TrazaPage | A, RC |
-| `/analisis` | AnalisisPage | A, RC |
+| `/chat` | ChatEmbebido, dentro de la bolita | A, RC |
+| `/` | Opinómetro, sin React | Público |
 
 ### Decisiones
 
-- **React reemplaza al frontend en JavaScript** del primer parcial. El original sigue disponible en el primer commit.
-- **`AnalisisPage` es obligatoria.** El enunciado pide acceder al agente *desde la aplicación del primer parcial*: allí se analiza una reseña y se envía al agente con un botón. No se portan el laboratorio visual ni los lotes.
+- **La página del primer parcial se conserva y se amplía** (`index.html` y `opinometro/`). Las pantallas del agente están en React (`agente.html`) y siguen el mismo diseño. Son dos páginas para que sus estilos no choquen; la bolita muestra el chat en un `iframe`.
+- **El agente se abre desde la aplicación del primer parcial**, como pide el enunciado: se analiza una reseña y «Enviar al agente» la deja escrita en la bolita.
 - **El borrador se muestra como texto**, nunca como HTML: proviene de un modelo.
 - **SWR consulta las aprobaciones cada 5 segundos.** No hacen falta WebSockets ni Push.
 - **Axios espera hasta 5 minutos al agente**, porque una ejecución encadena varias llamadas a Gemini.

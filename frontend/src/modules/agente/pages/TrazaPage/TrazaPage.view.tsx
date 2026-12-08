@@ -1,3 +1,4 @@
+import { EncabezadoPagina } from '@/shared/components/layout/EncabezadoPagina'
 import { AvisoError } from '@/shared/components/ui/AvisoError'
 import { Button } from '@/shared/components/ui/Button'
 import { Card } from '@/shared/components/ui/Card'
@@ -12,9 +13,8 @@ export function TrazaPage() {
   const { id, traza, error, recargar, volver, descargar } = useTrazaPage()
 
   return (
-    <section className="mx-auto grid w-full max-w-3xl gap-5 px-4 py-5 md:px-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Traza {id}</h1>
+    <section className="mx-auto grid w-full max-w-[1440px] gap-8 px-[6%] py-12 md:py-16">
+      <EncabezadoPagina antetitulo={`Traza ${id}`} titulo="El recorrido" enfasis="del agente.">
         <div className="flex gap-3">
           <Button variante="secundario" onClick={volver}>
             Volver
@@ -23,7 +23,7 @@ export function TrazaPage() {
             Descargar JSON
           </Button>
         </div>
-      </div>
+      </EncabezadoPagina>
 
       {error && <AvisoError mensaje={error} alReintentar={recargar} />}
       {!traza && !error && <Loader texto="Cargando la traza…" />}

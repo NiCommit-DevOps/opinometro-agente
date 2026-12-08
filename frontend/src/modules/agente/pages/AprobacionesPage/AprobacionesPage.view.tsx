@@ -1,3 +1,4 @@
+import { EncabezadoPagina } from '@/shared/components/layout/EncabezadoPagina'
 import { AvisoError } from '@/shared/components/ui/AvisoError'
 import { Loader } from '@/shared/components/ui/Loader'
 import { useAprobacionesPage } from './AprobacionesPage'
@@ -10,11 +11,10 @@ export function AprobacionesPage() {
   const { aprobaciones, enCurso, errorCarga, resultado } = pagina
 
   return (
-    <section className="mx-auto grid w-full max-w-3xl gap-5 px-4 py-5 md:px-8">
-      <div>
-        <h1 className="text-2xl font-bold">Aprobaciones</h1>
-        <p className="mt-1 text-tenue">Descuentos que propuso el agente y esperan tu decisión.</p>
-      </div>
+    <section className="mx-auto grid w-full max-w-[1440px] gap-8 px-[6%] py-12 md:py-16">
+      <EncabezadoPagina antetitulo="Aprobaciones" titulo="Tú tienes" enfasis="la última palabra.">
+        Descuentos que propuso el agente y esperan tu decisión.
+      </EncabezadoPagina>
 
       {resultado && <ResultadoCard resultado={resultado} casoId={resultado.casoId} />}
       {errorCarga && <AvisoError mensaje={errorCarga} alReintentar={pagina.recargar} />}

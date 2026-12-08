@@ -1,5 +1,6 @@
 import { Navigate, Outlet } from 'react-router'
 import { Button } from '@/shared/components/ui/Button'
+import { embebido } from '@/shared/utils/embebido'
 import { Loader } from '@/shared/components/ui/Loader'
 import { useAuth } from '../hooks/useAuth'
 import { PANTALLA_INICIAL, type Rol } from '../models/usuario'
@@ -40,5 +41,6 @@ export function ProtectedRoute({ rol }: { rol?: Rol }) {
 /** Lleva a la pantalla inicial del rol o, sin sesión, al login. */
 export function RedirigirAlInicio() {
   const { sesion } = useAuth()
-  return <Navigate to={sesion.tipo === 'iniciada' ? PANTALLA_INICIAL[sesion.usuario.rol] : '/login'} replace />
+  if (sesion.tipo !== 'iniciada') return <Navigate to="/login" replace />
+  return <Navigate to={embebido ? '/chat' : PANTALLA_INICIAL[sesion.usuario.rol]} replace />
 }

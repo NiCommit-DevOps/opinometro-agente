@@ -13,9 +13,9 @@ Este repositorio es individual e independiente. El modelo y su API provienen del
 | Proyecto | Opinómetro (`proyecto_nlp_cascada`) |
 | Versión | `entrega-final`, commit `b168e0c` |
 | Autores | Keny (datos y NLP), Nicolás (modelo), KAO (API) y Angela (frontend) |
-| Código reutilizado | Dentro de `backend/`, las carpetas `api/`, `src/`, `data/` y `notebooks/` |
+| Código reutilizado | `api/`, `src/`, `data/` y `notebooks/` en `backend/`, y la página web en `frontend/opinometro/` |
 
-El primer commit incorpora ese código, junto con la interfaz original, que luego se reemplazó por una en React. Todo lo demás es del proyecto final.
+El primer commit incorpora ese código. La página web conserva su diseño y suma la sección y la bolita del agente, el botón «Enviar al agente» y el aviso de resultado no concluyente. Todo lo demás es del proyecto final.
 
 ## Estructura
 
@@ -24,7 +24,7 @@ El primer commit incorpora ese código, junto con la interfaz original, que lueg
 | `backend/` | `api/`, `src/`, `data/` y `notebooks/` del primer parcial; `app/` es lo nuevo |
 | `agente/` | Servicio del agente de IA |
 | `base_datos/` | Scripts SQL de PostgreSQL |
-| `frontend/` | Interfaz en React |
+| `frontend/` | `index.html` y `opinometro/`: la página del primer parcial, ampliada; `agente.html` y `src/`: las pantallas del agente, en React |
 | `evidencias/` | Casos de prueba ejecutados, con sus trazas |
 | `docs/proyecto-final/` | Documentación del proyecto final |
 
@@ -78,7 +78,7 @@ Cada comando en su propia terminal:
 .\iniciar.ps1 frontend    # http://127.0.0.1:5173
 ```
 
-Abre <http://127.0.0.1:5173> y entra con el correo y la clave de `backend\.env`: `ADMIN_*` para el administrador o `RECEPCION_*` para el recepcionista.
+Abre <http://127.0.0.1:5173>. Analizar reseñas no requiere cuenta; para hablar con el agente, pulsa la bolita y entra con el correo y la clave de `backend\.env`: `ADMIN_*` para el administrador o `RECEPCION_*` para el recepcionista.
 
 Si PowerShell bloquea el script: `powershell -ExecutionPolicy Bypass -File .\iniciar.ps1 backend`.
 

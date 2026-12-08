@@ -1,5 +1,7 @@
+import fondo from '@opinometro/assets/stay-hero.png'
 import { Button } from '@/shared/components/ui/Button'
 import { Card } from '@/shared/components/ui/Card'
+import { Marca } from '@/shared/components/layout/Marca'
 import { Input } from '@/shared/components/ui/Input'
 import { RedirigirAlInicio } from '../../components/ProtectedRoute'
 import { useLoginPage } from './LoginPage'
@@ -10,17 +12,17 @@ export function LoginPage() {
   if (sesion.tipo === 'iniciada') return <RedirigirAlInicio />
 
   return (
-    <main className="grid min-h-dvh place-items-center p-4">
+    <main className="relative isolate grid min-h-dvh place-items-center p-4">
+      <img src={fondo} alt="" className="absolute inset-0 -z-10 size-full object-cover opacity-40" />
       <div className="w-full max-w-sm">
-        <div className="mb-6 flex items-center gap-3">
-          <img src="/favicon.svg" alt="" className="size-11" />
-          <div>
-            <p className="text-xl font-extrabold">Opinómetro</p>
-            <p className="text-sm text-tenue">Atención de reseñas de hotel</p>
-          </div>
+        <div className="mb-8">
+          <Marca />
         </div>
         <Card>
-          <h1 className="mb-5 text-lg font-bold">Iniciar sesión</h1>
+          <h1 className="mb-2 text-[34px]">
+            Te damos la <em>bienvenida.</em>
+          </h1>
+          <p className="mb-6 text-sm text-tenue">El agente es para el personal del hotel. Ingresa con tu cuenta.</p>
           <form onSubmit={enviar} className="grid gap-4">
             {aviso && (
               <p role="status" className="rounded-lg bg-ambar/10 px-3 py-2 text-sm text-ambar">
