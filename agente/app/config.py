@@ -9,6 +9,9 @@ from dotenv import load_dotenv
 RAIZ = Path(__file__).resolve().parent.parent
 load_dotenv(RAIZ / ".env")
 
+# Con menos, la reseña queda para revisión humana.
+UMBRAL_CLASIFICACION = 0.70
+
 
 def leer(nombre: str, por_defecto: str = "") -> str:
     """Devuelve una variable de entorno; si falta o está vacía, el valor por defecto."""
@@ -35,6 +38,10 @@ def cargar_config() -> Config:
         modelo=leer("MODELO", "claude-sonnet-5-5"),
         modelo_rapido=leer("MODELO_RAPIDO", "claude-haiku-5-5"),
     )
+
+
+def backend_url() -> str:
+    return leer("BACKEND_URL", "http://127.0.0.1:8000")
 
 
 def origenes_permitidos() -> list[str]:

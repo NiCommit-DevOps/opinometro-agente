@@ -153,6 +153,7 @@ agente/
 │   │
 │   ├── herramientas/                → PATRÓN 1
 │   │   ├── registro.py              → Valida argumentos, ejecuta y registra
+│   │   ├── contexto.py              → Mensajes y clasificación de la conversación
 │   │   ├── clasificar_sentimiento.py → Modelo del primer parcial
 │   │   ├── consultar_politica.py
 │   │   ├── registrar_caso.py
