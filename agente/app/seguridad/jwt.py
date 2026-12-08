@@ -40,3 +40,12 @@ def usuario_actual(
 
 
 UsuarioActual = Annotated[Usuario, Depends(usuario_actual)]
+
+
+def requiere_admin(usuario: UsuarioActual) -> Usuario:
+    if not usuario.es_admin:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "No tienes permiso para realizar esta acción.")
+    return usuario
+
+
+AdminActual = Annotated[Usuario, Depends(requiere_admin)]

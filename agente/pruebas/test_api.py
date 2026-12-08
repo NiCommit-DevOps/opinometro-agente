@@ -53,6 +53,8 @@ class Agente:
         self.http = TestClient(app)
         self.prediccion = {"sentimiento": "Negativo", "probabilidad": 0.9765, "modo": "real"}
         self.claude = None
+        self.compensacion = 201  # estado que responde el backend, o None si está apagado
+        self.compensaciones = []  # (token, datos) que recibió el backend
         app.dependency_overrides[obtener_backend] = lambda: ClienteBackend(
             "http://backend", httpx.MockTransport(self._backend))
 
@@ -61,6 +63,14 @@ class Agente:
             if self.prediccion is None:
                 raise httpx.ConnectError("apagado")
             return httpx.Response(200, json=self.prediccion)
+        if peticion.url.path == "/casos/4/compensacion":
+            if self.compensacion is None:
+                raise httpx.ConnectError("apagado")
+            datos = json.loads(peticion.content)
+            self.compensaciones.append((peticion.headers["Authorization"], datos))
+            return httpx.Response(self.compensacion, json=datos)
+        if peticion.url.path == "/casos/4":
+            return httpx.Response(200, json={"descuento": 10})
         return httpx.Response(201, json={"id": 4})
 
     def enviar(self, mensaje, *respuestas, conversacion=None, t=ROSA):

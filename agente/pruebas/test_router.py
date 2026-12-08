@@ -40,7 +40,8 @@ def herramientas(llamada):
 # ---------- A dónde llega cada mensaje ----------
 
 @pytest.mark.parametrize("destino, modelo, disponibles", [
-    ("resenas", "modelo-principal", ["clasificar_sentimiento", "consultar_politica", "registrar_caso", "pedir_informacion"]),
+    ("resenas", "modelo-principal", ["clasificar_sentimiento", "consultar_politica", "registrar_caso", "aplicar_compensacion",
+                                    "pedir_informacion"]),
     ("consultas", "modelo-principal", ["consultar_politica", "pedir_informacion"]),
     ("general", "modelo-rapido", []),
 ])

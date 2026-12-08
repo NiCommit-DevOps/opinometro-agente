@@ -1,5 +1,6 @@
 """Datos de la conversación que comparten las herramientas. El modelo no puede alterarlos."""
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from app.clientes.backend import ClienteBackend
@@ -26,3 +27,8 @@ class Contexto:
     mensajes_usuario: list[str] = field(default_factory=list)
     clasificacion: Clasificacion | None = None
     caso_id: int | None = None
+    consultar_decision: Callable[[int], str | None] = lambda caso_id: None
+
+    def decision_del_caso(self) -> str | None:
+        """Estado de la propuesta de descuento del caso vigente, si la hubo."""
+        return self.consultar_decision(self.caso_id) if self.caso_id is not None else None

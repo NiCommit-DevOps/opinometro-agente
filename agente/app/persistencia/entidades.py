@@ -43,6 +43,26 @@ class Ejecucion(Entidad):
     pasos: Mapped[list["Paso"]] = relationship(order_by="Paso.orden", viewonly=True)
 
 
+class Aprobacion(Entidad):
+    """Un descuento propuesto por el agente, que decide un administrador."""
+
+    __tablename__ = "aprobacion"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    conversacion_id: Mapped[int] = mapped_column(ForeignKey(Conversacion.id))
+    ejecucion_id: Mapped[int] = mapped_column(ForeignKey(Ejecucion.id))
+    caso_id: Mapped[int]
+    accion: Mapped[dict] = mapped_column(JSONB)
+    contexto: Mapped[dict] = mapped_column(JSONB)
+    punto_de_control: Mapped[dict] = mapped_column(JSONB)
+    estado: Mapped[str] = mapped_column(String(15), default="PENDIENTE")
+    decidido_por: Mapped[int | None]
+    motivo: Mapped[str | None] = mapped_column(String(500))
+    decidido_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    ejecucion: Mapped[Ejecucion] = relationship()
+
+
 class Paso(Entidad):
     """Un evento de la traza. Nunca se edita."""
 

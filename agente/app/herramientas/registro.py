@@ -37,6 +37,7 @@ class Herramienta:
     descripcion: str
     argumentos: type[Argumentos]
     funcion: Callable[[Any], str | dict]
+    verificar: Callable[[Any], None] | None = None  # reglas previas a pedir una aprobación
 
     def a_api(self) -> dict:
         """Definición en el formato de la API de Claude."""
@@ -78,13 +79,26 @@ class RegistroHerramientas:
         except (ErrorPrediccion, PideInformacion):
             raise
         except ValidationError as error:
-            detalles = "; ".join(f"{'.'.join(map(str, e['loc']))}: {e['msg']}" for e in error.errors())
-            return f"Argumentos inválidos para {nombre}. {detalles}", True
+            return _explicar(nombre, error), True
         except Exception as error:  # el modelo debe enterarse de cualquier otro fallo
             return f"Error al ejecutar {nombre}: {error}", True
 
-    def resolver(self, llamada: Any) -> dict:
-        """Ejecuta un bloque `tool_use` y arma su `tool_result`."""
-        contenido, es_error = self.ejecutar(llamada.name, llamada.input)
-        resultado = {"type": "tool_result", "tool_use_id": llamada.id, "content": contenido}
-        return {**resultado, "is_error": True} if es_error else resultado
+    def verificar(self, nombre: str, entrada: dict) -> str | None:
+        """Comprueba una acción sin ejecutarla. Devuelve el error, o None si puede proponerse."""
+        herramienta = self._por_nombre.get(nombre)
+        if herramienta is None:
+            return self.ejecutar(nombre, entrada)[0]
+        try:
+            datos = herramienta.argumentos.model_validate(entrada)
+            if herramienta.verificar:
+                herramienta.verificar(datos)
+        except ValidationError as error:
+            return _explicar(nombre, error)
+        except ValueError as error:
+            return str(error)
+        return None
+
+
+def _explicar(nombre: str, error: ValidationError) -> str:
+    detalles = "; ".join(f"{'.'.join(map(str, e['loc']))}: {e['msg']}" for e in error.errors())
+    return f"Argumentos inválidos para {nombre}. {detalles}"

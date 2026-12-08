@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import leer, origenes_permitidos
+from app.controladores.aprobaciones import router as aprobaciones
 from app.controladores.ejecuciones import router as ejecuciones
 from app.controladores.mensajes import router as mensajes
 
@@ -16,6 +17,7 @@ app.add_middleware(
 )
 app.include_router(mensajes)
 app.include_router(ejecuciones)
+app.include_router(aprobaciones)
 
 
 @app.get("/salud", tags=["Salud"])

@@ -68,7 +68,8 @@ def test_los_resultados_de_un_turno_vuelven_en_un_solo_mensaje():
     _, cliente, *_ = atender(respuesta_herramientas(CLASIFICAR, POLITICA), respuesta_texto("Listo"))
     mensajes = cliente.llamadas[1]["mensajes"]
     assert [m["role"] for m in mensajes] == ["user", "assistant", "user"]
-    assert [r["tool_use_id"] for r in mensajes[-1]["content"]] == ["t1", "t2"]
+    assert [(r["type"], r["tool_use_id"]) for r in mensajes[-1]["content"]] == [
+        ("tool_result", "t1"), ("tool_result", "t2")]
 
 
 # ---------- Reglas de registrar_caso: se cumplen aunque Claude se equivoque ----------

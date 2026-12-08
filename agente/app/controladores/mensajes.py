@@ -4,13 +4,10 @@ Los endpoints usan `def` y no `async def`: el cliente de Claude es síncrono y, 
 FastAPI atiende cada petición en un hilo sin bloquear a las demás.
 """
 
-from dataclasses import asdict
 from functools import lru_cache
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import cast
-from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Session
 
 from app.clientes.backend import ClienteBackend
@@ -53,6 +50,28 @@ def conversacion_o_404(sesion: Session, conversacion_id: int, usuario: Usuario) 
     return conversacion
 
 
+def armar_contexto(
+    sesion: Session, conversacion: Conversacion, backend: ClienteBackend, usuario: Usuario
+) -> Contexto:
+    """Recupera la memoria de la conversación."""
+    return Contexto(
+        backend=backend,
+        token=usuario.token,
+        mensajes_usuario=[m["content"] for m in conversacion.historial if m["role"] == "user"],
+        clasificacion=Clasificacion(**conversacion.clasificacion) if conversacion.clasificacion else None,
+        caso_id=conversacion.caso_id,
+        consultar_decision=lambda caso_id: repositorio.decision_del_caso(sesion, caso_id),
+    )
+
+
+def recortar(historial: list[dict]) -> list[dict]:
+    """Los últimos mensajes, empezando siempre por uno del usuario, como exige Claude."""
+    ultimos = historial[-MENSAJES_ANTERIORES:]
+    while ultimos and ultimos[0]["role"] != "user":
+        ultimos = ultimos[1:]
+    return ultimos
+
+
 @router.post("/mensajes")
 def enviar_mensaje(
     datos: MensajeRequest,
@@ -67,36 +86,21 @@ def enviar_mensaje(
         sesion.add(conversacion)
     else:
         conversacion = conversacion_o_404(sesion, datos.conversacion_id, usuario)
-    ejecucion = Ejecucion(conversacion=conversacion, mensaje=datos.mensaje)
+        if repositorio.espera_decision(sesion, conversacion):
+            raise HTTPException(status.HTTP_409_CONFLICT, "Esta conversación espera una decisión.")
+    ejecucion = Ejecucion(
+        conversacion=conversacion, mensaje=datos.mensaje, tokens_entrada=0, tokens_salida=0, costo_usd=0
+    )
     sesion.add(ejecucion)
-    sesion.commit()  # libera la conexión mientras responde Claude
-
-    mensajes = [*conversacion.historial, {"role": "user", "content": datos.mensaje}]
-    contexto = Contexto(
-        backend=backend,
-        token=usuario.token,
-        mensajes_usuario=[m["content"] for m in mensajes if m["role"] == "user"],
-        clasificacion=Clasificacion(**conversacion.clasificacion) if conversacion.clasificacion else None,
-        caso_id=conversacion.caso_id,
-    )
-    # El historial va en pares usuario-asistente: el corte empieza siempre en un usuario.
-    atencion = MesaDeAyuda(cliente, contexto, TrazaBD(sesion, ejecucion.id)).atender(
-        mensajes[-(MENSAJES_ANTERIORES + 1):]
-    )
-
-    ejecucion.estado = atencion.estado
-    ejecucion.respuesta = atencion.respuesta
-    ejecucion.ruta = atencion.destino
-    ejecucion.confianza_ruta = atencion.ruta.confianza if atencion.ruta else None
-    ejecucion.tokens_entrada = cliente.uso.tokens_entrada
-    ejecucion.tokens_salida = cliente.uso.tokens_salida
-    ejecucion.costo_usd = cliente.uso.costo_usd
-    # Lo agrega PostgreSQL al final: dos mensajes simultáneos no se pisan.
-    turno = [mensajes[-1], {"role": "assistant", "content": atencion.respuesta}]
-    conversacion.historial = Conversacion.historial.op("||")(cast(turno, JSONB))
-    conversacion.clasificacion = asdict(contexto.clasificacion) if contexto.clasificacion else None
-    conversacion.caso_id = contexto.caso_id
     sesion.commit()
+
+    nuevo = {"role": "user", "content": datos.mensaje}
+    contexto = armar_contexto(sesion, conversacion, backend, usuario)
+    contexto.mensajes_usuario.append(datos.mensaje)
+    anteriores = recortar(conversacion.historial)
+    atencion = MesaDeAyuda(cliente, contexto, TrazaBD(sesion, ejecucion.id)).atender([*anteriores, nuevo])
+    turno = [nuevo, {"role": "assistant", "content": atencion.respuesta}]
+    repositorio.guardar_atencion(sesion, ejecucion, atencion, contexto, cliente.uso, turno)
 
     return MensajeResponse(
         conversacion_id=conversacion.id,

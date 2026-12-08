@@ -61,3 +61,18 @@ class ClienteBackend:
             raise ErrorBackend("El backend tardó demasiado: no se sabe si el caso se registró. No reintentes.") from error
         except (httpx.HTTPError, ValueError, KeyError) as error:
             raise ErrorBackend("El caso no se registró: el backend no está disponible.") from error
+
+    def compensar(self, token: str, caso_id: int, porcentaje: int, motivo: str) -> int:
+        """Aplica un descuento y devuelve el porcentaje que quedó registrado."""
+        cabecera = {"Authorization": f"Bearer {token}"}
+        datos = {"porcentaje": porcentaje, "motivo": motivo}
+        try:
+            respuesta = self._http.post(f"/casos/{caso_id}/compensacion", json=datos, headers=cabecera)
+            if respuesta.status_code == 409:  # un intento anterior sí lo aplicó: se informa lo que quedó
+                respuesta = self._http.get(f"/casos/{caso_id}", headers=cabecera)
+                respuesta.raise_for_status()
+                return int(respuesta.json()["descuento"])
+            respuesta.raise_for_status()
+            return int(respuesta.json()["porcentaje"])
+        except (httpx.HTTPError, ValueError, KeyError, TypeError) as error:
+            raise ErrorBackend("El backend no confirmó el descuento.") from error

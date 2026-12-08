@@ -1,11 +1,12 @@
 """Une los patrones: el router elige, el especialista atiende y el código decide el estado.
 
 Adaptado de `07-router-especialistas/mesa_de_ayuda.py` del repositorio de clase
-`kenjikv/patrones-agenticos`. Cambios: maneja estados y errores, y registra la traza.
+`kenjikv/patrones-agenticos`. Cambios: maneja estados, errores y pausas, y registra la traza.
 """
 
 import logging
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -16,6 +17,8 @@ from app.herramientas.contexto import Contexto
 from app.herramientas.registro import PideInformacion
 from app.patrones.especialistas import consultas, general, resenas
 from app.patrones.especialistas.especialista import ErrorAgente, Especialista
+from app.patrones.human_in_the_loop.puerta_humana import EsperaAprobacion
+from app.patrones.human_in_the_loop.punto_de_control import PuntoDeControl
 from app.patrones.router.enrutador import Destino, Enrutador, Ruta
 from app.traza import Traza
 
@@ -36,6 +39,7 @@ class Estado(StrEnum):
     FALTA_INFORMACION = "FALTA_INFORMACION"
     FUERA_DE_ALCANCE = "FUERA_DE_ALCANCE"
     REVISION_HUMANA = "REVISION_HUMANA"
+    PENDIENTE_APROBACION = "PENDIENTE_APROBACION"
     ERROR_PREDICCION = "ERROR_PREDICCION"
     ERROR_AGENTE = "ERROR_AGENTE"
 
@@ -48,6 +52,7 @@ class Atencion:
     respuesta: str
     ruta: Ruta | None = None  # lo que eligió el router
     destino: Destino | None = None  # quién atendió: cambia a `general` si hubo poca confianza
+    espera: EsperaAprobacion | None = None  # lo que debe decidir el administrador
 
 
 class MesaDeAyuda:
@@ -58,13 +63,31 @@ class MesaDeAyuda:
         self.contexto = contexto
         self.traza = traza or Traza()
         self.enrutador = Enrutador(cliente)
+        self._ruta: Ruta | None = None
+        self._destino: Destino | None = None
 
     def atender(self, conversacion: list[dict]) -> Atencion:
-        """Enruta y atiende el último mensaje. Ante un fallo, devuelve un estado de error."""
-        ruta = destino = None
+        """Enruta y atiende el último mensaje."""
+        return self._proteger(lambda: self._enrutar_y_responder(conversacion))
+
+    def reanudar(self, punto: PuntoDeControl, resultado: dict) -> Atencion:
+        """Continúa una atención detenida, después de la decisión del administrador."""
+        especialista = resenas.crear(self.cliente, self.contexto, self.traza)
+        return self._proteger(lambda: self._responder(lambda: especialista.reanudar(punto, resultado)))
+
+    def _proteger(self, accion: Callable[[], tuple[Estado, str]]) -> Atencion:
+        """Convierte cualquier fallo o pausa en un estado."""
+        espera = None
         try:
-            ruta, destino = self._enrutar(conversacion)
-            estado, respuesta = self._responder(conversacion, ruta, destino)
+            estado, respuesta = accion()
+        except EsperaAprobacion as pausa:
+            espera, propuesta = pausa, pausa.llamada.input
+            self.traza.pausa(pausa.llamada.name, propuesta)
+            estado = Estado.PENDIENTE_APROBACION
+            respuesta = (
+                f"Registré el caso {self.contexto.caso_id} y propuse un descuento del {propuesta['porcentaje']} %. "
+                "Espera la decisión de un administrador."
+            )
         except ErrorPrediccion as error:
             self.traza.error("clasificar_sentimiento", str(error))
             estado, respuesta = Estado.ERROR_PREDICCION, RESPUESTA_ERROR_PREDICCION
@@ -74,26 +97,27 @@ class MesaDeAyuda:
             detalle = str(error) if isinstance(error, ErrorAgente) else type(error).__name__
             self.traza.error("agente", detalle)
             estado, respuesta = Estado.ERROR_AGENTE, RESPUESTA_ERROR_AGENTE
-        return Atencion(estado, respuesta, ruta, destino)
+        return Atencion(estado, respuesta, self._ruta, self._destino, espera)
 
-    def _enrutar(self, conversacion: list[dict]) -> tuple[Ruta, Destino]:
+    def _enrutar_y_responder(self, conversacion: list[dict]) -> tuple[Estado, str]:
         inicio = time.perf_counter()
-        ruta = self.enrutador.clasificar(conversacion)
-        destino = self.enrutador.destino_final(ruta)
+        ruta = self._ruta = self.enrutador.clasificar(conversacion)
+        destino = self._destino = self.enrutador.destino_final(ruta)
         self.traza.ruta(destino, ruta.model_dump(), round((time.perf_counter() - inicio) * 1000))
-        return ruta, destino
 
-    def _responder(self, conversacion: list[dict], ruta: Ruta, destino: Destino) -> tuple[Estado, str]:
         if destino == "fuera_de_alcance":  # respuesta fija: no llama a ningún especialista
             return Estado.FUERA_DE_ALCANCE, RESPUESTA_FUERA_DE_ALCANCE
+        estado, respuesta = self._responder(lambda: self._especialista(destino, ruta).atender(conversacion))
+        if not self.enrutador.es_confiable(ruta):
+            estado = Estado.FALTA_INFORMACION  # `general` pidió una aclaración
+        return estado, respuesta
 
+    def _responder(self, accion: Callable[[], str]) -> tuple[Estado, str]:
         anterior = self.contexto.clasificacion
-        estado = Estado.RESPONDIDO if self.enrutador.es_confiable(ruta) else Estado.FALTA_INFORMACION
         try:
-            respuesta = self._especialista(destino, ruta).atender(conversacion)
+            estado, respuesta = Estado.RESPONDIDO, accion()
         except PideInformacion as pedido:
             estado, respuesta = Estado.FALTA_INFORMACION, pedido.pregunta
-
         nueva = self.contexto.clasificacion
         if nueva is not None and nueva is not anterior and nueva.probabilidad < UMBRAL_CLASIFICACION:
             estado = Estado.REVISION_HUMANA

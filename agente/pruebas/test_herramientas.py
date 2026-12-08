@@ -1,7 +1,6 @@
 """A2: el modelo del primer parcial y las políticas como herramientas. Sin red: el backend es simulado."""
 
 import json
-from types import SimpleNamespace
 from typing import get_args
 
 import httpx
@@ -125,14 +124,6 @@ def test_los_argumentos_invalidos_no_se_ejecutan(nombre, entrada):
 def test_una_herramienta_desconocida_es_un_error():
     texto, es_error = armar()[0].ejecutar("borrar_todo", {})
     assert es_error and "no existe" in texto
-
-
-def test_resolver_arma_el_resultado_para_claude():
-    registro, *_ = armar()
-    bien = registro.resolver(SimpleNamespace(id="t1", name="consultar_politica", input={"seccion": "ruido"}))
-    mal = registro.resolver(SimpleNamespace(id="t2", name="consultar_politica", input={}))
-    assert (bien["type"], bien["tool_use_id"], "is_error" in bien) == ("tool_result", "t1", False)
-    assert (mal["tool_use_id"], mal["is_error"]) == ("t2", True)
 
 
 def test_la_definicion_para_claude_cierra_las_opciones():
