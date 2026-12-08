@@ -2,7 +2,7 @@ import { type ReactNode, useCallback, useEffect, useState } from 'react'
 import { mutate } from 'swr'
 import { mensajeDeError } from '@/core/api/error-handler'
 import { alVencerSesion } from '@/core/api/http-client'
-import { borrarToken, guardarToken, leerToken } from '@/core/api/token'
+import { guardarToken, leerToken } from '@/core/api/token'
 import { AuthContext, type EstadoSesion } from '../hooks/useAuth'
 import { iniciarSesion, obtenerMiUsuario } from '../services/acceso'
 
@@ -15,7 +15,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [sesion, setSesion] = useState(estadoInicial)
 
   const cerrar = useCallback((aviso?: string) => {
-    borrarToken()
+    sessionStorage.clear() // el token y la conversación con el agente
     void vaciarCache()
     setSesion({ tipo: 'cerrada', aviso })
   }, [])
@@ -44,7 +44,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [cargando])
 
   async function ingresar(correo: string, contrasena: string) {
-    borrarToken()
+    cerrar() // por si quedaron datos de otro usuario
     const { token, usuario } = await iniciarSesion(correo, contrasena)
     guardarToken(token)
     setSesion({ tipo: 'iniciada', usuario })

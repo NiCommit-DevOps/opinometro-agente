@@ -52,7 +52,7 @@ export function ProtectedLayout() {
           </button>
         </div>
       </header>
-      <main className="min-w-0 flex-1">
+      <main className="flex min-w-0 flex-1 flex-col">
         <Outlet />
       </main>
     </div>
