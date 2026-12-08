@@ -1,6 +1,7 @@
-import { Link, NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { useAuth, useUsuario } from '@/modules/acceso/hooks/useAuth'
 import { NOMBRE_ROL } from '@/modules/acceso/models/usuario'
+import { BolitaChat } from '@/modules/agente/components/BolitaChat/BolitaChat.view'
 
 const ENLACES = [
   { a: '/agente', texto: 'Agente' },
@@ -13,6 +14,8 @@ const ENLACES = [
 export function ProtectedLayout() {
   const { salir } = useAuth()
   const usuario = useUsuario()
+  // La página Agente ya es el chat.
+  const conBolita = useLocation().pathname !== '/agente'
   const enlaces = ENLACES.filter((enlace) => !enlace.soloAdmin || usuario.rol === 'ADMIN')
 
   return (
@@ -52,9 +55,10 @@ export function ProtectedLayout() {
           </button>
         </div>
       </header>
-      <main className="flex min-w-0 flex-1 flex-col">
+      <main className={`flex min-w-0 flex-1 flex-col ${conBolita ? 'pb-24' : ''}`}>
         <Outlet />
       </main>
+      {conBolita && <BolitaChat />}
     </div>
   )
 }

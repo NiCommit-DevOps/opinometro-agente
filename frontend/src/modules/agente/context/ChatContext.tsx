@@ -77,6 +77,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         caso_id: r.caso_id,
       }
       void mutate(rutaConversacion(r.conversacion_id), actualizada, { revalidate: false })
+      if (r.caso_id !== null) void mutate('/casos') // la bolita puede estar abierta sobre esa lista
       setGuardado({
         conversacionId: r.conversacion_id,
         atenciones: {

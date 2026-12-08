@@ -1,8 +1,8 @@
 import { Badge } from '@/shared/components/ui/Badge'
 import type { MensajeChat } from '../../hooks/useChat'
 import { NOMBRE_RUTA } from '../../models/mensaje'
-import { EnlaceTraza } from '../../components/EnlaceTraza'
-import { EstadoBadge } from '../../components/EstadoBadge'
+import { EnlaceTraza } from '../EnlaceTraza'
+import { EstadoBadge } from '../EstadoBadge'
 
 /** El contenido se muestra como texto, nunca como HTML: proviene de un modelo. */
 export function BurbujaMensaje({ mensaje }: { mensaje: MensajeChat }) {
