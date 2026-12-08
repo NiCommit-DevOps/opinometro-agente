@@ -11,7 +11,7 @@ from guion import ClienteGuion, respuesta_herramientas, respuesta_texto
 from app.clientes.backend import ClienteBackend
 from app.config import RAIZ
 from app.herramientas.contexto import Contexto
-from app.orquestador import RESPUESTA_FUERA_DE_ALCANCE, MesaDeAyuda
+from app.orquestador import RESPUESTA_FUERA_DE_ALCANCE, Estado, MesaDeAyuda
 from app.patrones.router.enrutador import Destino, Enrutador, Ruta
 
 
@@ -40,8 +40,8 @@ def herramientas(llamada):
 # ---------- A dónde llega cada mensaje ----------
 
 @pytest.mark.parametrize("destino, modelo, disponibles", [
-    ("resenas", "modelo-principal", ["clasificar_sentimiento", "consultar_politica", "registrar_caso"]),
-    ("consultas", "modelo-principal", ["consultar_politica"]),
+    ("resenas", "modelo-principal", ["clasificar_sentimiento", "consultar_politica", "registrar_caso", "pedir_informacion"]),
+    ("consultas", "modelo-principal", ["consultar_politica", "pedir_informacion"]),
     ("general", "modelo-rapido", []),
 ])
 def test_cada_destino_tiene_su_modelo_y_sus_herramientas(destino, modelo, disponibles):
@@ -53,7 +53,7 @@ def test_cada_destino_tiene_su_modelo_y_sus_herramientas(destino, modelo, dispon
 
 def test_fuera_de_alcance_responde_sin_llamar_a_un_especialista():
     atencion, cliente = atender(ruta("fuera_de_alcance"))
-    assert atencion.respuesta == RESPUESTA_FUERA_DE_ALCANCE
+    assert (atencion.estado, atencion.respuesta) == (Estado.FUERA_DE_ALCANCE, RESPUESTA_FUERA_DE_ALCANCE)
     assert len(cliente.llamadas) == 1
 
 
@@ -61,6 +61,7 @@ def test_fuera_de_alcance_responde_sin_llamar_a_un_especialista():
 def test_con_poca_confianza_se_pide_una_aclaracion(destino):
     atencion, cliente = atender(ruta(destino, 0.59), respuesta_texto("¿Qué necesitas?"))
     assert (atencion.ruta.destino, atencion.destino) == (destino, "general")
+    assert atencion.estado == Estado.FALTA_INFORMACION
     assert "No adivines" in cliente.llamadas[1]["sistema"]
 
 

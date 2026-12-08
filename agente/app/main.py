@@ -4,6 +4,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import leer, origenes_permitidos
+from app.controladores.ejecuciones import router as ejecuciones
+from app.controladores.mensajes import router as mensajes
 
 app = FastAPI(title="Opinómetro: agente", version="1.0.0")
 app.add_middleware(
@@ -12,6 +14,8 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["Authorization", "Content-Type"],
 )
+app.include_router(mensajes)
+app.include_router(ejecuciones)
 
 
 @app.get("/salud", tags=["Salud"])

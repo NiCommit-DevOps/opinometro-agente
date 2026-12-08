@@ -6,6 +6,8 @@ Adaptado de `comun/pruebas.py` del repositorio de clase `kenjikv/patrones-agenti
 from types import SimpleNamespace
 from typing import Any
 
+from app.clientes.llm import Uso
+
 
 def respuesta_texto(texto: str, stop_reason: str = "end_turn") -> SimpleNamespace:
     """Respuesta final, solo con texto."""
@@ -27,6 +29,7 @@ class ClienteGuion:
     def __init__(self, *respuestas: Any) -> None:
         self._respuestas = list(respuestas)
         self.llamadas: list[dict] = []
+        self.uso = Uso(tokens_entrada=1000, tokens_salida=100, costo_usd=0.003)
         self.config = SimpleNamespace(modelo="modelo-principal", modelo_rapido="modelo-rapido")
 
     def completar(self, mensajes: list[dict], **opciones: Any) -> Any:

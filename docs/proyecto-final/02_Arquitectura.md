@@ -163,6 +163,7 @@ agente/
 │   ├── clientes/
 │   │   ├── llm.py                   → ClienteLLM
 │   │   └── backend.py               → Llamadas HTTP con tiempo límite
+│   ├── traza.py                     → Registro de ruta, herramientas y errores
 │   ├── persistencia/                → Entidades y repositorios (PostgreSQL)
 │   ├── seguridad/jwt.py
 │   └── controladores/               → mensajes.py, aprobaciones.py, ejecuciones.py

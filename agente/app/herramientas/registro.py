@@ -1,8 +1,8 @@
 """Patrón Tool use: funciones de Python que el modelo puede pedir ejecutar.
 
 Adaptado de `comun/herramientas.py` del repositorio de clase `kenjikv/patrones-agenticos`.
-Cambios: los argumentos se validan con Pydantic antes de ejecutar, y `ErrorPrediccion`
-no se convierte en texto para el modelo, porque debe detener la ejecución.
+Cambios: los argumentos se validan con Pydantic antes de ejecutar, y ni
+`ErrorPrediccion` ni `PideInformacion` vuelven como texto al modelo, porque terminan el turno.
 """
 
 import json
@@ -13,6 +13,14 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 from app.clientes.backend import ErrorPrediccion
+
+
+class PideInformacion(Exception):
+    """Falta un dato del usuario: el turno termina con una pregunta."""
+
+    def __init__(self, pregunta: str) -> None:
+        super().__init__(pregunta)
+        self.pregunta = pregunta
 
 
 class Argumentos(BaseModel):
@@ -60,14 +68,14 @@ class RegistroHerramientas:
     def ejecutar(self, nombre: str, entrada: dict) -> tuple[str, bool]:
         """Ejecuta una herramienta y devuelve (texto, es_error).
 
-        Los errores vuelven al modelo para que los corrija, salvo ErrorPrediccion.
+        Los errores vuelven al modelo para que los corrija, salvo los que terminan el turno.
         """
         herramienta = self._por_nombre.get(nombre)
         if herramienta is None:
             return f"La herramienta '{nombre}' no existe. Disponibles: {', '.join(self._por_nombre)}.", True
         try:
             return herramienta.ejecutar(entrada), False
-        except ErrorPrediccion:
+        except (ErrorPrediccion, PideInformacion):
             raise
         except ValidationError as error:
             detalles = "; ".join(f"{'.'.join(map(str, e['loc']))}: {e['msg']}" for e in error.errors())

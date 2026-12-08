@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from dotenv import load_dotenv
+from sqlalchemy import URL
 
 RAIZ = Path(__file__).resolve().parent.parent
 load_dotenv(RAIZ / ".env")
@@ -16,6 +17,33 @@ UMBRAL_CLASIFICACION = 0.70
 def leer(nombre: str, por_defecto: str = "") -> str:
     """Devuelve una variable de entorno; si falta o está vacía, el valor por defecto."""
     return os.getenv(nombre, "").strip() or por_defecto
+
+
+def obligatoria(nombre: str) -> str:
+    valor = leer(nombre)
+    if not valor:
+        raise RuntimeError(f"Falta {nombre}. Copia agente/.env.example como agente/.env y complétalo.")
+    return valor
+
+
+def url_base_datos() -> URL:
+    """Conexión a PostgreSQL. URL.create admite claves con símbolos como @ o /."""
+    return URL.create(
+        "postgresql+psycopg",
+        username=obligatoria("DB_USERNAME"),
+        password=obligatoria("DB_PASSWORD"),
+        host=obligatoria("DB_HOST"),
+        port=int(obligatoria("DB_PORT")),
+        database=obligatoria("DB_NAME"),
+    )
+
+
+def jwt_secreto() -> str:
+    """La misma clave con la que el backend firma los tokens."""
+    secreto = obligatoria("JWT_SECRETO")
+    if len(secreto) < 32:
+        raise RuntimeError("JWT_SECRETO debe tener al menos 32 caracteres.")
+    return secreto
 
 
 @dataclass(frozen=True)

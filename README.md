@@ -2,7 +2,7 @@
 
 Proyecto final de Tópicos y Programación Avanzada. Agrega un agente de inteligencia artificial a Opinómetro, el clasificador de reseñas de hoteles del primer parcial.
 
-**Estado:** en desarrollo. Por ahora funcionan Opinómetro (primer parcial) y, en el backend, el inicio de sesión, los casos y las compensaciones. El agente ya enruta y atiende mensajes, pero aún no tiene API.
+**Estado:** en desarrollo. Por ahora funcionan Opinómetro (primer parcial) y, en el backend, el inicio de sesión, los casos y las compensaciones. El agente ya atiende mensajes por su API y guarda la traza.
 
 ## Proyecto base
 
@@ -54,9 +54,9 @@ Por último, crea los usuarios iniciales:
 .\iniciar.ps1 semilla
 ```
 
-### Llave de Claude
+### Agente
 
-El agente necesita una llave de la API de Anthropic con saldo. Copia el archivo de ejemplo y pégala en `ANTHROPIC_API_KEY`:
+El agente necesita una llave de la API de Anthropic con saldo. Copia el archivo de ejemplo, pégala en `ANTHROPIC_API_KEY` y repite los valores `DB_*` y `JWT_SECRETO` de `backend\.env`:
 
 ```powershell
 Copy-Item agente\.env.example agente\.env
@@ -82,4 +82,4 @@ Si PowerShell bloquea el script: `powershell -ExecutionPolicy Bypass -File .\ini
 .\iniciar.ps1 tests
 ```
 
-Las del backend usan la base `opinometro_pruebas`, para no alterar los datos de la demostración. Las del agente no usan internet ni la llave.
+Usan la base `opinometro_pruebas`, para no alterar los datos de la demostración. No usan internet ni la llave de Claude.
