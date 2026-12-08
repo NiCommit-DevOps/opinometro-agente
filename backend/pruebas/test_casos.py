@@ -27,7 +27,7 @@ def test_registrar_devuelve_el_caso_completo(con_sesion):
     caso = r.json()
     assert caso.pop("id") > 0
     assert caso.pop("creado_en")
-    assert caso == {**DATOS, "registrado_por": "Rosa"}
+    assert caso == {**DATOS, "registrado_por": "Rosa", "descuento": None, "compensacion": None}
 
 
 def test_el_caso_queda_en_la_base_y_en_la_lista(con_sesion, sesion):
@@ -47,7 +47,7 @@ def test_la_lista_muestra_primero_los_recientes_sin_la_resena(con_sesion):
         con_sesion.post("/casos", json={**DATOS, "codigo_reserva": codigo})
     casos = con_sesion.get("/casos").json()
     assert [c["codigo_reserva"] for c in casos] == ["R-2", "R-1"]
-    assert set(casos[0]) == {"id", "codigo_reserva", "probabilidad", "resumen", "creado_en"}
+    assert set(casos[0]) == {"id", "codigo_reserva", "probabilidad", "resumen", "creado_en", "descuento"}
 
 
 def test_sin_casos_la_lista_esta_vacia(con_sesion):
