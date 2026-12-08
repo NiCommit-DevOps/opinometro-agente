@@ -2,6 +2,7 @@ import { Button } from '@/shared/components/ui/Button'
 import { Card } from '@/shared/components/ui/Card'
 import { SentimientoBadge } from '@/shared/components/ui/SentimientoBadge'
 import { formatearPorcentaje } from '@/shared/utils/formato'
+import { EnlaceTraza } from '../../components/EnlaceTraza'
 import type { Aprobacion, TipoDecision } from '../../models/aprobacion'
 
 interface Props {
@@ -11,7 +12,7 @@ interface Props {
 
 /** Qué quiere hacer el agente y por qué lo propone. */
 export function PropuestaCard({ aprobacion, alDecidir }: Props) {
-  const { accion, caso_id, contexto } = aprobacion
+  const { accion, caso_id, contexto, ejecucion_id } = aprobacion
 
   return (
     <Card className="grid gap-4">
@@ -36,7 +37,7 @@ export function PropuestaCard({ aprobacion, alDecidir }: Props) {
         </div>
       </dl>
 
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <Button onClick={() => alDecidir('aprobar')}>Aprobar</Button>
         <Button variante="secundario" onClick={() => alDecidir('corregir')}>
           Corregir
@@ -44,6 +45,7 @@ export function PropuestaCard({ aprobacion, alDecidir }: Props) {
         <Button variante="peligro" onClick={() => alDecidir('rechazar')}>
           Rechazar
         </Button>
+        <EnlaceTraza id={ejecucion_id} />
       </div>
     </Card>
   )

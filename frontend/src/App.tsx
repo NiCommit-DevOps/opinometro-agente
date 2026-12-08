@@ -4,10 +4,10 @@ import { LoginPage } from '@/modules/acceso/pages/LoginPage/LoginPage.view'
 import { ChatProvider } from '@/modules/agente/context/ChatContext'
 import { AprobacionesPage } from '@/modules/agente/pages/AprobacionesPage/AprobacionesPage.view'
 import { ChatPage } from '@/modules/agente/pages/ChatPage/ChatPage.view'
+import { TrazaPage } from '@/modules/agente/pages/TrazaPage/TrazaPage.view'
 import { CasosPage } from '@/modules/casos/pages/CasosPage/CasosPage.view'
 import { AnalisisPage } from '@/modules/opinometro/pages/AnalisisPage/AnalisisPage.view'
 import { ProtectedLayout } from '@/shared/components/layout/ProtectedLayout'
-import { EnConstruccion } from '@/shared/components/ui/EnConstruccion'
 
 export default function App() {
   return (
@@ -24,7 +24,7 @@ export default function App() {
           <Route path="/agente" element={<ChatPage />} />
           <Route path="/analisis" element={<AnalisisPage />} />
           <Route path="/casos" element={<CasosPage />} />
-          <Route path="/ejecuciones/:id" element={<EnConstruccion titulo="Traza" />} />
+          <Route path="/ejecuciones/:id" element={<TrazaPage />} />
           <Route element={<ProtectedRoute rol="ADMIN" />}>
             <Route path="/aprobaciones" element={<AprobacionesPage />} />
           </Route>

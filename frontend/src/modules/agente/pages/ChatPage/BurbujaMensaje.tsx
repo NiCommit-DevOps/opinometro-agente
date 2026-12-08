@@ -1,7 +1,8 @@
 import { Badge } from '@/shared/components/ui/Badge'
 import type { MensajeChat } from '../../hooks/useChat'
 import { NOMBRE_RUTA } from '../../models/mensaje'
-import { EstadoBadge } from './EstadoBadge'
+import { EnlaceTraza } from '../../components/EnlaceTraza'
+import { EstadoBadge } from '../../components/EstadoBadge'
 
 /** El contenido se muestra como texto, nunca como HTML: proviene de un modelo. */
 export function BurbujaMensaje({ mensaje }: { mensaje: MensajeChat }) {
@@ -19,9 +20,10 @@ export function BurbujaMensaje({ mensaje }: { mensaje: MensajeChat }) {
         {content}
       </p>
       {atencion && (
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           {decidida ? <Badge>Ya se decidió</Badge> : <EstadoBadge estado={atencion.estado} />}
           {atencion.ruta && <Badge>Ruta: {NOMBRE_RUTA[atencion.ruta]}</Badge>}
+          <EnlaceTraza id={atencion.ejecucion_id} />
         </div>
       )}
     </li>

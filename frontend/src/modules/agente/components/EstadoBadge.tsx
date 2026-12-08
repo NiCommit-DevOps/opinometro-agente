@@ -1,5 +1,5 @@
 import { Badge, type Tono } from '@/shared/components/ui/Badge'
-import type { Estado } from '../../models/mensaje'
+import type { Estado } from '../models/mensaje'
 
 const ESTADOS: Record<Estado, { texto: string; tono: Tono }> = {
   EN_PROCESO: { texto: 'En proceso', tono: 'neutro' },
