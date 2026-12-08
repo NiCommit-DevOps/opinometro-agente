@@ -1,5 +1,5 @@
-# Uso: .\iniciar.ps1 backend | frontend | tests
-param([ValidateSet('backend', 'frontend', 'tests')][string]$Modo = 'backend')
+# Uso: .\iniciar.ps1 backend | frontend | semilla | tests
+param([ValidateSet('backend', 'frontend', 'semilla', 'tests')][string]$Modo = 'backend')
 $ErrorActionPreference = 'Stop'
 
 $backend = Join-Path $PSScriptRoot 'backend'
@@ -16,6 +16,7 @@ try {
     switch ($Modo) {
         'backend'  { & $python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 }
         'frontend' { & $python -m http.server 5173 --bind 127.0.0.1 --directory (Join-Path $PSScriptRoot 'frontend') }
+        'semilla'  { & $python -m app.semilla }
         'tests'    { & $python -m pytest -q }
     }
 }

@@ -2,7 +2,7 @@
 
 Proyecto final de Tópicos y Programación Avanzada. Agrega un agente de inteligencia artificial a Opinómetro, el clasificador de reseñas de hoteles del primer parcial.
 
-**Estado:** en desarrollo. Por ahora funcionan el backend y el frontend del primer parcial.
+**Estado:** en desarrollo. Por ahora funcionan Opinómetro (primer parcial) y el inicio de sesión del backend.
 
 ## Proyecto base
 
@@ -43,7 +43,13 @@ psql -h 127.0.0.1 -U postgres -f base_datos/00_crear_bases.sql
 Copy-Item backend\.env.example backend\.env
 ```
 
-El primer comando pide la clave de `postgres` y luego la que tendrá el usuario nuevo `opinometro`. Después, escribe esta última en `DB_PASSWORD`, dentro de `backend\.env`.
+El primer comando pide la clave de `postgres` y luego la que tendrá el usuario nuevo `opinometro`. Después, completa `backend\.env`: en `DB_PASSWORD` va esta última, y los comentarios explican los demás valores.
+
+Por último, crea los usuarios iniciales:
+
+```powershell
+.\iniciar.ps1 semilla
+```
 
 ## Ejecución
 

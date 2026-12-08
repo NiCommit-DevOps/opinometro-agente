@@ -81,7 +81,7 @@ Copy-Item backend\.env.example backend\.env     # y completar DB_PASSWORD
 1. Crear la entidad `Usuario` (esquema `backend`) y las contraseñas con hash Argon2.
 2. Emitir un JWT con `sub`, `rol` y `exp` (8 horas).
 3. Crear `usuario_actual` y `requiere_rol`.
-4. Sembrar dos usuarios, con claves tomadas de `.env`.
+4. Sembrar dos usuarios con `.\iniciar.ps1 semilla`, que toma sus claves de `.env`.
 
 **Verificación:** login correcto → 200 con token; clave incorrecta → 401; `/auth/yo` sin token → 401.
 

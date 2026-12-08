@@ -27,3 +27,11 @@ def url_base_datos() -> URL:
         port=int(obligatoria("DB_PORT")),
         database=obligatoria("DB_NAME"),
     )
+
+
+def jwt_secreto() -> str:
+    """Clave que firma los tokens. El agente usa la misma para validarlos."""
+    secreto = obligatoria("JWT_SECRETO")
+    if len(secreto) < 32:
+        raise RuntimeError("JWT_SECRETO debe tener al menos 32 caracteres.")
+    return secreto
