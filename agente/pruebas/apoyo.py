@@ -1,4 +1,4 @@
-"""Ayudas comunes: tokens, mensajes y un agente con Claude y el backend simulados."""
+"""Ayudas comunes: tokens, mensajes y un agente con Gemini y el backend simulados."""
 
 import json
 import os
@@ -44,12 +44,12 @@ def cabecera(t):
 
 
 class Agente:
-    """Cliente de la API con Claude y el backend simulados."""
+    """Cliente de la API con Gemini y el backend simulados."""
 
     def __init__(self):
         self.http = TestClient(app)
         self.prediccion = {"sentimiento": "Negativo", "probabilidad": 0.9765, "modo": "real"}
-        self.claude = None
+        self.modelo = None
         self.compensacion = 201  # estado que responde el backend, o None si está apagado
         self.compensaciones = []  # (token, datos) que recibió el backend
         app.dependency_overrides[obtener_backend] = lambda: ClienteBackend(
@@ -71,7 +71,7 @@ class Agente:
         return httpx.Response(201, json={"id": 4})
 
     def enviar(self, mensaje, *respuestas, conversacion=None, t=ROSA):
-        self._preparar_claude(respuestas)
+        self._preparar_modelo(respuestas)
         return self.http.post("/agente/mensajes", headers=cabecera(t),
                               json={"conversacion_id": conversacion, "mensaje": mensaje})
 
@@ -79,12 +79,12 @@ class Agente:
         """Decide la propuesta indicada o, si no, la primera pendiente."""
         if aprobacion is None:
             aprobacion = self.get("aprobaciones", ADMIN).json()[0]["id"]
-        self._preparar_claude(respuestas)
+        self._preparar_modelo(respuestas)
         return self.http.post(f"/agente/aprobaciones/{aprobacion}/decision", headers=cabecera(t), json=cuerpo)
 
-    def _preparar_claude(self, respuestas):
-        self.claude = ClienteGuion(*respuestas)
-        app.dependency_overrides[obtener_cliente] = lambda: self.claude
+    def _preparar_modelo(self, respuestas):
+        self.modelo = ClienteGuion(*respuestas)
+        app.dependency_overrides[obtener_cliente] = lambda: self.modelo
 
     def get(self, ruta_api, t=ROSA):
         return self.http.get(f"/agente/{ruta_api}", headers=cabecera(t))

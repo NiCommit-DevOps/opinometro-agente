@@ -126,7 +126,7 @@ def test_una_herramienta_desconocida_es_un_error():
     assert es_error and "no existe" in texto
 
 
-def test_la_definicion_para_claude_cierra_las_opciones():
+def test_la_definicion_para_el_modelo_cierra_las_opciones():
     definiciones = {d["name"]: d["input_schema"] for d in armar()[0].a_api()}
     assert list(definiciones) == ["clasificar_sentimiento", "consultar_politica"]
     assert all(e["additionalProperties"] is False for e in definiciones.values())

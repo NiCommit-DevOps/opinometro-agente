@@ -57,20 +57,20 @@ class Especialista:
         return self._bucle(mensajes)
 
     def _bucle(self, mensajes: list[dict[str, Any]]) -> str:
-        """Llama a Claude y ejecuta lo que pide, hasta que responda con texto."""
+        """Llama a Gemini y ejecuta lo que pide, hasta que responda con texto."""
         herramientas_usadas = 0
         for _ in range(MAX_VUELTAS):
             respuesta = self.cliente.completar(
                 mensajes, sistema=self.instrucciones, herramientas=self.registro.a_api(), modelo=self.modelo
             )
             if respuesta.stop_reason not in ("end_turn", "tool_use"):
-                raise ErrorAgente(f"Claude no terminó su respuesta ({respuesta.stop_reason}).")
+                raise ErrorAgente(f"Gemini no terminó su respuesta ({respuesta.stop_reason}).")
 
             llamadas = [Llamada.de_bloque(b) for b in llamadas_de(respuesta)]
             if not llamadas:
                 texto = texto_de(respuesta)
                 if not texto:
-                    raise ErrorAgente("Claude devolvió una respuesta vacía.")
+                    raise ErrorAgente("Gemini devolvió una respuesta vacía.")
                 return texto
 
             # El tope se revisa antes de ejecutar, para no dejar un turno a medias.
@@ -97,7 +97,7 @@ class Especialista:
         for i, llamada in enumerate(llamadas):
             nivel = self.politica.evaluar(llamada.name)
             if nivel is Nivel.APROBAR:
-                # Si la propuesta no es válida, el error vuelve a Claude sin molestar al administrador.
+                # Si la propuesta no es válida, el error vuelve a Gemini sin molestar al administrador.
                 error = self.registro.verificar(llamada.name, llamada.input)
                 if error is None:
                     punto = PuntoDeControl(self.instrucciones, mensajes, resultados, llamadas[i:])

@@ -9,7 +9,7 @@ flowchart LR
     F["Frontend<br/>React · 5173"]
     B["Backend<br/>FastAPI · 8000"]
     G["Agente<br/>FastAPI · 8001"]
-    C["API de Claude"]
+    C["API de Gemini"]
     M["Modelo del<br/>primer parcial"]
     subgraph PG["PostgreSQL · base opinometro"]
         DB1[("esquema backend")]
@@ -27,7 +27,7 @@ flowchart LR
 | Regla | Motivo |
 |---|---|
 | El agente no lee el esquema `backend`: usa su API | Cada servicio es dueño de sus datos |
-| Solo el agente conoce la llave de Claude | Nunca llega al navegador |
+| Solo el agente conoce la llave de Gemini | Nunca llega al navegador |
 | El agente reenvía el token del usuario al backend | El agente no tiene más permisos que la persona que lo usa |
 | El agente valida el JWT por su cuenta | Sigue respondiendo aunque el backend esté apagado |
 
@@ -140,12 +140,12 @@ agente/
 │   │
 │   ├── patrones/
 │   │   ├── router/                  → PATRÓN 7
-│   │   │   └── enrutador.py         → Ruta y Enrutador (Haiku, umbral 0,60)
+│   │   │   └── enrutador.py         → Ruta y Enrutador (Flash-Lite, umbral 0,60)
 │   │   ├── especialistas/           → PATRONES 7 y 1
 │   │   │   ├── especialista.py      → Bucle de Tool use con topes
-│   │   │   ├── resenas.py           → Sonnet, todas las herramientas
-│   │   │   ├── consultas.py         → Sonnet, solo lectura de políticas
-│   │   │   └── general.py           → Haiku, sin herramientas
+│   │   │   ├── resenas.py           → Flash, todas las herramientas
+│   │   │   ├── consultas.py         → Flash, solo lectura de políticas
+│   │   │   └── general.py           → Flash-Lite, sin herramientas
 │   │   └── human_in_the_loop/       → PATRÓN 9
 │   │       ├── politica_aprobacion.py → Nivel: automático, notificar o aprobar
 │   │       ├── puerta_humana.py     → Llamada, Decision y PuertaDiferida
@@ -214,12 +214,12 @@ El prompt orienta; estas reglas se cumplen aunque el modelo se equivoque.
 1. `registrar_caso` y `aplicar_compensacion` fallan si no hubo antes una clasificación **real, negativa y ≥ 0,70** en esa conversación. La reseña, el sentimiento, la probabilidad y el caso los toma el código, no el modelo.
 2. `texto_resena` debe aparecer en los mensajes del usuario. El modelo no puede clasificar un texto inventado.
 3. Si `/predict` devuelve `"modo": "simulado"`, **se trata como fallo**. Sin el `.pkl`, la API base responde siempre «Positivo, 90 %».
-4. Topes: 6 vueltas, 6 herramientas, 10 s para el predictor y 60 s por llamada a Claude.
+4. Topes: 6 vueltas, 6 herramientas, 10 s para el predictor y 60 s por llamada a Gemini.
 5. Una herramienta desconocida por la política siempre requiere aprobación.
 6. Si el administrador rechaza una compensación, ese caso no admite otra propuesta.
 7. Una conversación con una aprobación pendiente no acepta mensajes nuevos (409).
 
-**Memoria.** Entre turnos se guarda solo el texto de los mensajes, más la clasificación y el caso vigentes. Los bloques completos de Claude se guardan únicamente en el punto de control.
+**Memoria.** Entre turnos se guarda solo el texto de los mensajes, más la clasificación y el caso vigentes. Los bloques completos de Gemini se guardan únicamente en el punto de control.
 
 ### Estados de una ejecución
 
@@ -232,7 +232,7 @@ El prompt orienta; estas reglas se cumplen aunque el modelo se equivoque.
 | `REVISION_HUMANA` | Clasificación menor que 0,70 |
 | `PENDIENTE_APROBACION` | Espera al administrador |
 | `ERROR_PREDICCION` | Falló el servicio de predicción |
-| `ERROR_AGENTE` | Falló Claude o se alcanzó un tope |
+| `ERROR_AGENTE` | Falló Gemini o se alcanzó un tope |
 
 ### Endpoints
 
@@ -269,7 +269,7 @@ sequenceDiagram
     actor A as Administrador
     participant F as Frontend
     participant G as Agente
-    participant C as Claude
+    participant C as Gemini
     participant B as Backend
     RC->>F: Pega la reseña
     F->>G: POST /agente/mensajes
@@ -355,7 +355,7 @@ Cada página conserva tu separación en `Pagina.ts` (lógica) y `Pagina.view.tsx
 - **`AnalisisPage` es obligatoria.** El enunciado pide acceder al agente *desde la aplicación del primer parcial*: allí se analiza una reseña y se envía al agente con un botón. No se portan el laboratorio visual ni los lotes.
 - **El borrador se muestra como texto**, nunca como HTML: proviene de un modelo.
 - **SWR consulta las aprobaciones cada 5 segundos.** No hacen falta WebSockets ni Push.
-- **Axios espera hasta 5 minutos al agente**, porque una ejecución encadena varias llamadas a Claude.
+- **Axios espera hasta 5 minutos al agente**, porque una ejecución encadena varias llamadas a Gemini.
 - **El token se guarda en `sessionStorage`**. Es suficiente para una demostración local; en producción convendría una cookie `HttpOnly`.
 
 ## 5. Base de datos (PostgreSQL)
@@ -400,8 +400,8 @@ Las fechas usan `TIMESTAMPTZ`. Las pruebas automáticas usan otra base, `opinome
 | `DB_HOST`, `DB_PORT`, `DB_NAME` | Sí | Sí | No | `127.0.0.1`, `5432`, `opinometro` |
 | `DB_USERNAME`, `DB_PASSWORD` | Sí | Sí | No | `opinometro` y su clave |
 | `ORIGENES_PERMITIDOS` | Sí | Sí | No | `http://127.0.0.1:5173` |
-| `ANTHROPIC_API_KEY` | No | Sí | **Nunca** | — |
-| `MODELO`, `MODELO_RAPIDO` | No | Sí | No | `claude-sonnet-5-5`, `claude-haiku-5-5` |
+| `GEMINI_API_KEY` | No | Sí | **Nunca** | — |
+| `MODELO`, `MODELO_RAPIDO` | No | Sí | No | `gemini-3.8-flash`, `gemini-3.5-flash-lite` |
 | `BACKEND_URL` | No | Sí | No | `http://127.0.0.1:8000` |
 | `VITE_BACKEND_URL`, `VITE_AGENTE_URL` | No | No | Sí | `http://127.0.0.1:8000`, `http://127.0.0.1:8001` |
 

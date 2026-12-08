@@ -1,6 +1,6 @@
 """Conversar con el agente (CU03 y CU04).
 
-Los endpoints usan `def` y no `async def`: el cliente de Claude es síncrono y, así,
+Los endpoints usan `def` y no `async def`: el cliente de Gemini es síncrono y, así,
 FastAPI atiende cada petición en un hilo sin bloquear a las demás.
 """
 
@@ -25,7 +25,7 @@ from app.seguridad.jwt import Usuario, UsuarioActual
 router = APIRouter(prefix="/agente", tags=["Agente"])
 Sesion = Annotated[Session, Depends(obtener_sesion)]
 
-MENSAJES_ANTERIORES = 20  # los más antiguos siguen guardados, pero ya no se envían a Claude
+MENSAJES_ANTERIORES = 20  # los más antiguos siguen guardados, pero ya no se envían a Gemini
 
 
 def obtener_cliente() -> ClienteLLM:
@@ -34,7 +34,7 @@ def obtener_cliente() -> ClienteLLM:
         return ClienteLLM(cargar_config())
     except RuntimeError:
         raise HTTPException(
-            status.HTTP_503_SERVICE_UNAVAILABLE, "El agente no tiene configurada la llave de Claude."
+            status.HTTP_503_SERVICE_UNAVAILABLE, "El agente no tiene configurada la llave de Gemini."
         ) from None
 
 
@@ -65,7 +65,7 @@ def armar_contexto(
 
 
 def recortar(historial: list[dict]) -> list[dict]:
-    """Los últimos mensajes, empezando siempre por uno del usuario, como exige Claude."""
+    """Los últimos mensajes, empezando siempre por uno del usuario, como exige Gemini."""
     ultimos = historial[-MENSAJES_ANTERIORES:]
     while ultimos and ultimos[0]["role"] != "user":
         ultimos = ultimos[1:]

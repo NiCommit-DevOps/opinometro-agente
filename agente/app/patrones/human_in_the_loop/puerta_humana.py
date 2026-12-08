@@ -42,8 +42,8 @@ class Decision:
     def estado(self) -> str:
         return {"aprobar": "APROBADA", "corregir": "CORREGIDA", "rechazar": "RECHAZADA"}[self.tipo]
 
-    def para_claude(self, porcentaje_aplicado: int | None) -> dict:
-        """Resultado de la herramienta que recibe Claude al retomar."""
+    def para_modelo(self, porcentaje_aplicado: int | None) -> dict:
+        """Resultado de la herramienta que recibe Gemini al retomar."""
         resultado = {"decision": self.estado}
         if self.motivo:
             resultado["motivo_del_administrador"] = self.motivo

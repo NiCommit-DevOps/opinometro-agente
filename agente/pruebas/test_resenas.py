@@ -1,4 +1,4 @@
-"""A3: el especialista en reseñas. Claude y el backend son simulados."""
+"""A3: el especialista en reseñas. Gemini y el backend son simulados."""
 
 import json
 
@@ -46,7 +46,7 @@ def atender(*respuestas, backend=None, mensajes=(f"Reserva R-102. {RESENA}",), *
 
 
 def resultados(cliente, vuelta):
-    """Resultados de herramientas que Claude recibió en esa llamada."""
+    """Resultados de herramientas que Gemini recibió en esa llamada."""
     return cliente.llamadas[vuelta]["mensajes"][-1]["content"]
 
 
@@ -72,7 +72,7 @@ def test_los_resultados_de_un_turno_vuelven_en_un_solo_mensaje():
         ("tool_result", "t1"), ("tool_result", "t2")]
 
 
-# ---------- Reglas de registrar_caso: se cumplen aunque Claude se equivoque ----------
+# ---------- Reglas de registrar_caso: se cumplen aunque Gemini se equivoque ----------
 
 @pytest.mark.parametrize("sentimiento, probabilidad", [("Positivo", 0.95), ("Negativo", 0.6999), ("Positivo", 0.521)])
 def test_una_resena_positiva_o_dudosa_no_abre_un_caso(sentimiento, probabilidad):
@@ -114,7 +114,7 @@ def test_no_acepta_un_codigo_mal_escrito(codigo):
     assert backend.casos == []
 
 
-def test_si_falla_el_backend_claude_se_entera_de_que_no_hay_caso():
+def test_si_falla_el_backend_el_modelo_se_entera_de_que_no_hay_caso():
     for backend, aviso in [(BackendFalso(estado_caso=500), "no se registró"),
                            (BackendFalso(error_caso=httpx.ConnectError("x")), "no se registró"),
                            (BackendFalso(error_caso=httpx.ReadTimeout("x")), "no se sabe")]:

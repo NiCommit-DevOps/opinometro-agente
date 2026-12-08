@@ -1,4 +1,4 @@
-"""A5: API, memoria y traza. Claude y el backend son simulados; PostgreSQL es real."""
+"""A5: API, memoria y traza. Gemini y el backend son simulados; PostgreSQL es real."""
 
 import json
 
@@ -90,7 +90,7 @@ def test_el_fallo_del_predictor_no_inventa_un_sentimiento(agente):
     [ruta("resenas")],  # falla el especialista
     [ruta("consultas"), *[respuesta_herramientas(("consultar_politica", {"seccion": "ruido"}))] * 6],  # tope
 ])
-def test_si_falla_claude_termina_en_error_del_agente(agente, respuestas):
+def test_si_falla_el_modelo_termina_en_error_del_agente(agente, respuestas):
     r = agente.enviar("Hola", *respuestas)
     assert (r.json()["estado"], r.json()["respuesta"]) == ("ERROR_AGENTE", RESPUESTA_ERROR_AGENTE)
     assert agente.traza(r)["pasos"][-1]["tipo"] == "ERROR"
@@ -104,19 +104,19 @@ def test_la_conversacion_recuerda_la_resena_y_su_clasificacion(agente):
     segundo = agente.enviar("R-102", ruta("resenas"), REGISTRAR, respuesta_texto("Caso 4."),
                             conversacion=primero["conversacion_id"]).json()
     assert (segundo["caso_id"], segundo["estado"]) == (4, "RESPONDIDO")
-    assert "ya está clasificada (Negativo" in agente.claude.llamadas[1]["sistema"]
+    assert "ya está clasificada (Negativo" in agente.modelo.llamadas[1]["sistema"]
 
     conversacion = agente.get(f"conversaciones/{primero['conversacion_id']}").json()
     assert [m["content"] for m in conversacion["historial"]] == [RESENA, "¿Cuál es el código?", "R-102", "Caso 4."]
     assert conversacion["caso_id"] == 4
 
 
-def test_a_claude_llegan_solo_los_ultimos_mensajes(agente):
+def test_al_modelo_llegan_solo_los_ultimos_mensajes(agente):
     conversacion = None
     for i in range(12):
         conversacion = agente.enviar(f"m{i}", ruta("general"), respuesta_texto("ok"),
                                      conversacion=conversacion).json()["conversacion_id"]
-    enviados = agente.claude.llamadas[1]["mensajes"]
+    enviados = agente.modelo.llamadas[1]["mensajes"]
     assert len(enviados) == 21
     assert enviados[0] == {"role": "user", "content": "m1"}
 
@@ -146,9 +146,9 @@ def test_sin_un_token_valido_responde_401(agente, t):
 # ---------- Validación ----------
 
 @pytest.mark.parametrize("mensaje", ["", "   ", "x" * 2501, "a\x00b"])
-def test_un_mensaje_invalido_responde_422_sin_llamar_a_claude(agente, mensaje):
+def test_un_mensaje_invalido_responde_422_sin_llamar_al_modelo(agente, mensaje):
     assert agente.enviar(mensaje).status_code == 422
-    assert agente.claude.llamadas == []
+    assert agente.modelo.llamadas == []
 
 
 @pytest.mark.parametrize("identificador, esperado", [("2147483647", 404), ("2147483648", 422), ("0", 422)])
@@ -158,6 +158,6 @@ def test_identificadores_inexistentes_o_invalidos(agente, identificador, esperad
 
 
 def test_sin_llave_responde_503(agente, monkeypatch):
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "")
+    monkeypatch.setenv("GEMINI_API_KEY", "")
     r = agente.http.post("/agente/mensajes", headers=cabecera(ROSA), json={"mensaje": "Hola"})
     assert r.status_code == 503

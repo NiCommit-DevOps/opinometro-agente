@@ -48,7 +48,7 @@ def jwt_secreto() -> str:
 
 @dataclass(frozen=True)
 class Config:
-    """Valores que necesita el agente para hablar con Claude."""
+    """Valores que necesita el agente para hablar con Gemini."""
 
     api_key: str
     modelo: str
@@ -58,13 +58,13 @@ class Config:
 
 
 def cargar_config() -> Config:
-    api_key = leer("ANTHROPIC_API_KEY")
+    api_key = leer("GEMINI_API_KEY")
     if not api_key:
-        raise RuntimeError("Falta ANTHROPIC_API_KEY. Copia agente/.env.example como agente/.env y pega tu llave.")
+        raise RuntimeError("Falta GEMINI_API_KEY. Copia agente/.env.example como agente/.env y pega tu llave.")
     return Config(
         api_key=api_key,
-        modelo=leer("MODELO", "claude-sonnet-5-5"),
-        modelo_rapido=leer("MODELO_RAPIDO", "claude-haiku-5-5"),
+        modelo=leer("MODELO", "gemini-3.8-flash"),
+        modelo_rapido=leer("MODELO_RAPIDO", "gemini-3.5-flash-lite"),
     )
 
 

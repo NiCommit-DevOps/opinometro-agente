@@ -40,7 +40,7 @@ class Herramienta:
     verificar: Callable[[Any], None] | None = None  # reglas previas a pedir una aprobación
 
     def a_api(self) -> dict:
-        """Definición en el formato de la API de Claude."""
+        """Definición en el formato de clase; `llm.py` la traduce a Gemini."""
         return {
             "name": self.nombre,
             "description": self.descripcion,

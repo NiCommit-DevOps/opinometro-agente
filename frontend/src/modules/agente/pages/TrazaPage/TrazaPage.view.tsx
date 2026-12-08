@@ -41,7 +41,7 @@ function Contenido({ traza }: { traza: Traza }) {
         <span>
           {formatearNumero(traza.tokens_entrada)} tokens de entrada y {formatearNumero(traza.tokens_salida)} de salida
         </span>
-        <span>{formatearCosto(traza.costo_usd)}</span>
+        <span title="En el plan gratuito de Gemini no se cobra">{formatearCosto(traza.costo_usd)} en el plan de pago</span>
       </div>
       <Mensaje titulo="Mensaje recibido" texto={traza.mensaje} />
       {traza.pasos.length > 0 ? (

@@ -33,5 +33,5 @@ function crearCliente(baseURL: string, timeout: number): AxiosInstance {
 
 export const backend = crearCliente(import.meta.env.VITE_BACKEND_URL ?? 'http://127.0.0.1:8000', 15 * SEGUNDO)
 
-// El agente encadena varias llamadas a Claude: puede tardar.
+// El agente encadena varias llamadas a Gemini: puede tardar.
 export const agente = crearCliente(import.meta.env.VITE_AGENTE_URL ?? 'http://127.0.0.1:8001', 300 * SEGUNDO)

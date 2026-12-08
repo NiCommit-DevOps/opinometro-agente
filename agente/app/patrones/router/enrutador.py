@@ -52,7 +52,7 @@ class Enrutador:
         self.cliente = cliente
 
     def clasificar(self, conversacion: list[dict]) -> Ruta:
-        """Elige la ruta del último mensaje, con Haiku y salida estructurada."""
+        """Elige la ruta del último mensaje, con el modelo rápido y salida estructurada."""
         quien = {"user": "Empleado", "assistant": "Asistente"}
         *anteriores, ultimo = [f"{quien[m['role']]}: {m['content']}" for m in conversacion[-MENSAJES_LEIDOS:]]
         texto = f"<ultimo_mensaje>\n{ultimo}\n</ultimo_mensaje>"

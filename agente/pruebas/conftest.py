@@ -10,7 +10,7 @@ BASE_PRUEBAS = "opinometro_pruebas"
 # El entorno tiene prioridad sobre agente/.env, así que va antes de importar la aplicación.
 os.environ["DB_NAME"] = BASE_PRUEBAS
 os.environ["JWT_SECRETO"] = "secreto-solo-para-pruebas-de-32-caracteres"
-os.environ["ANTHROPIC_API_KEY"] = ""
+os.environ["GEMINI_API_KEY"] = ""
 
 from apoyo import Agente  # noqa: E402
 

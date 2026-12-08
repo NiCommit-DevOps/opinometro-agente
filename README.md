@@ -57,13 +57,13 @@ Por último, crea los usuarios iniciales:
 
 ### Agente
 
-El agente necesita una llave de la API de Anthropic con saldo. Copia el archivo de ejemplo, pégala en `ANTHROPIC_API_KEY` y repite los valores `DB_*` y `JWT_SECRETO` de `backend\.env`:
+El agente usa Gemini, de Google. Crea una llave gratuita en <https://aistudio.google.com/apikey>, copia el archivo de ejemplo, pégala en `GEMINI_API_KEY` y repite los valores `DB_*` y `JWT_SECRETO` de `backend\.env`:
 
 ```powershell
 Copy-Item agente\.env.example agente\.env
 ```
 
-Para comprobarla, desde `agente\`: `.\.venv\Scripts\python.exe -m app.clientes.llm`. Hace dos llamadas de costo mínimo.
+Para comprobarla, desde `agente\`: `.\.venv\Scripts\python.exe -m app.clientes.llm`. Hace dos llamadas.
 
 ## Ejecución
 
@@ -83,4 +83,4 @@ Si PowerShell bloquea el script: `powershell -ExecutionPolicy Bypass -File .\ini
 .\iniciar.ps1 tests
 ```
 
-Usan la base `opinometro_pruebas`, para no alterar los datos de la demostración. No usan internet ni la llave de Claude.
+Usan la base `opinometro_pruebas`, para no alterar los datos de la demostración. No usan internet ni la llave de Gemini.

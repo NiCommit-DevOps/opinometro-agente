@@ -18,7 +18,7 @@ class TrazaBD(Traza):
         self._ya_guardados = sesion.scalar(
             select(func.count()).select_from(Paso).where(Paso.ejecucion_id == ejecucion_id)
         )
-        sesion.commit()  # libera la conexión mientras responde Claude
+        sesion.commit()  # libera la conexión mientras responde Gemini
 
     def agregar(self, **paso: Any) -> None:
         super().agregar(**paso)

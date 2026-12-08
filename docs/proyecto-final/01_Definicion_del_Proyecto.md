@@ -27,7 +27,7 @@ El enunciado pide **una tarea concreta del mismo dominio del primer parcial**, y
 | **Recepcionista (RC)** | Principal | Conversa con el agente y consulta los casos |
 | **Administrador (A)** | Principal | Hace lo mismo que RC; además, decide las compensaciones y revisa todas las trazas |
 | **Servicio de predicción** | Sistema interno | Clasifica la reseña con el modelo del primer parcial |
-| **API de Claude** | Sistema externo | Modelo de lenguaje que decide y redacta |
+| **API de Gemini** | Sistema externo | Modelo de lenguaje que decide y redacta |
 
 El huésped no es actor: escribió la reseña, pero no usa el sistema.
 
@@ -61,7 +61,7 @@ flowchart LR
     RC --- CU01 & CU02 & CU03 & CU04 & CU06 & CU07
     A --- CU01 & CU02 & CU03 & CU04 & CU05 & CU06 & CU07
     CU03 --- P([Servicio de predicción])
-    CU03 & CU04 --- C([API de Claude])
+    CU03 & CU04 --- C([API de Gemini])
 ```
 
 ### CU03: Atender reseña con el agente
@@ -119,11 +119,11 @@ El enunciado exige dos patrones. La defensa se centra en **Router** y **Human in
 
 ```mermaid
 flowchart TD
-    U[Mensaje del recepcionista] --> R{{"ROUTER<br/>Claude Haiku"}}
+    U[Mensaje del recepcionista] --> R{{"ROUTER<br/>Gemini Flash-Lite"}}
     R -->|fuera de alcance| F[Respuesta fija]
     R -->|saludo o confianza baja| Q[Especialista general<br/>saluda o pide aclaración]
     R -->|consulta| EC[Especialista en consultas]
-    R -->|reseña| ER[Especialista en reseñas<br/>Claude Sonnet]
+    R -->|reseña| ER[Especialista en reseñas<br/>Gemini Flash]
     EC -->|TOOL USE| POL[(Políticas)]
     ER -->|TOOL USE| CLF["clasificar_sentimiento<br/>modelo del primer parcial"]
     CLF -->|falla| X[Aviso claro, sin inventar]
@@ -164,7 +164,7 @@ Comparé el diseño con `patrones-agenticos` (commit `6c2a02f`). La elección de
 |---|---|---|---|
 | **Tool use** (01) | Pausa y resultados operan sobre la acción real | La herramienta `proponer_compensacion` en realidad aplicaba el descuento | Se llama `aplicar_compensacion` y toma el caso de la conversación |
 | **Tool use** (01) | Todo `tool_use` recibe su `tool_result` | Cortar el turno al pedir información dejaba uno sin responder, y la API rechaza ese historial | Entre turnos solo se guarda texto; los bloques completos, solo durante una pausa |
-| **Router** (07) | Hay un especialista `general` para saludos y aclaraciones | No existía | Se agrega, con Haiku y sin herramientas |
+| **Router** (07) | Hay un especialista `general` para saludos y aclaraciones | No existía | Se agrega, con Flash-Lite y sin herramientas |
 | **Router** (07) | Mide el enrutador con 16 casos etiquetados | No se medía, y la presentación lo señala como error | Se agregan `casos_enrutador.json` y `evaluar_enrutador.py` |
 | **Human in the loop** (09) | Tres niveles: automático, notificar y aprobar | Solo dos | `registrar_caso` pasa a *notificar* |
 | **Human in the loop** (09) | La persona ve por qué el agente propone la acción | Faltaba ese contexto | Se guarda y se muestra al aprobar |
@@ -201,12 +201,12 @@ El docente pide **un solo repositorio**. Se usa la carpeta `Proyecto Agente IA/`
 | Parte | Tecnologías | Por qué |
 |---|---|---|
 | **Backend** | Python 3.12, FastAPI, SQLAlchemy, psycopg 3, PyJWT, argon2-cffi, scikit-learn | Es el stack del primer parcial. En Spring Boot, el modelo necesitaría igual un servicio Python |
-| **Agente** | Python 3.12, FastAPI, SDK `anthropic`, Pydantic, httpx, SQLAlchemy, psycopg 3, PyJWT | Igual que los ejemplos de clase: sin frameworks, el patrón queda visible |
+| **Agente** | Python 3.12, FastAPI, SDK `google-genai`, Pydantic, httpx, SQLAlchemy, psycopg 3, PyJWT | Sin frameworks, como en clase: el patrón queda visible |
 | **Base de datos** | PostgreSQL 18 | Ya la tienes instalada y la usas en Plaza Center. `JSONB` guarda bien las trazas y las pausas del agente |
-| **Modelos** | `claude-sonnet-5-5` (especialistas), `claude-haiku-5-5` (router) | Los mismos de clase; lo simple va al modelo barato |
+| **Modelos** | `gemini-3.8-flash` (especialistas), `gemini-3.5-flash-lite` (router) | Tienen plan gratuito; lo simple va al modelo más liviano. En clase se usó Claude, que exige comprar saldo |
 | **Frontend** | React, TypeScript, Vite, React Router, Tailwind CSS 4, Axios, SWR | Las que ya usas en Plaza Center |
 | **Pruebas** | pytest, `TestClient` de FastAPI | El agente se prueba sin internet ni gasto |
 
 **No hacen falta:** Java, Docker, LangChain, base vectorial, Zustand ni Web Push. Las políticas caben en un archivo, por lo que tampoco se necesita RAG.
 
-**Ya instalado en tu equipo:** Python 3.12.10, Node 24, PostgreSQL 18 (en ejecución), Git y GitHub CLI. **Falta:** una llave de la API de Anthropic con saldo. Las nueve demostraciones de clase costaron unos 0,47 USD en total.
+**Ya instalado en tu equipo:** Python 3.12.10, Node 24, PostgreSQL 18 (en ejecución), Git y GitHub CLI. **Falta:** una llave gratuita de la API de Gemini.

@@ -1,12 +1,12 @@
-"""A6: Human in the loop. Claude y el backend son simulados; PostgreSQL es real."""
+"""A6: Human in the loop. Gemini y el backend son simulados; PostgreSQL es real."""
 
 import json
 
 import pytest
-from anthropic.types.beta import BetaThinkingBlock
 from apoyo import ADMIN, CLASIFICAR, MENSAJE, REGISTRAR, RESENA, ROSA, ruta
 from guion import respuesta_herramientas, respuesta_texto
 
+from app.clientes.llm import Bloque
 from app.patrones.human_in_the_loop.politica_aprobacion import Nivel, PoliticaAprobacion
 from app.patrones.human_in_the_loop.punto_de_control import Llamada, PuntoDeControl
 
@@ -21,9 +21,9 @@ def pendiente(agente):
     return r.json()
 
 
-def resultado_para_claude(agente):
-    """Lo que Claude recibió sobre la decisión."""
-    return json.loads(agente.claude.llamadas[0]["mensajes"][-1]["content"][-1]["content"])
+def resultado_para_modelo(agente):
+    """Lo que Gemini recibió sobre la decisión."""
+    return json.loads(agente.modelo.llamadas[0]["mensajes"][-1]["content"][-1]["content"])
 
 
 # ---------- Política ----------
@@ -59,12 +59,12 @@ def test_el_administrador_ve_la_propuesta_con_su_contexto(agente, pendiente):
 def test_la_conversacion_no_acepta_mensajes_mientras_espera(agente, pendiente):
     r = agente.enviar("¿Ya está?", conversacion=pendiente["conversacion_id"])
     assert r.status_code == 409
-    assert agente.claude.llamadas == []
+    assert agente.modelo.llamadas == []
 
 
 @pytest.mark.parametrize("llamada", [
     ("aplicar_compensacion", {"porcentaje": 50, "motivo": "x"}), ("aplicar_compensacion", {"porcentaje": 10})])
-def test_una_propuesta_invalida_vuelve_a_claude_sin_pausar(agente, llamada):
+def test_una_propuesta_invalida_vuelve_al_modelo_sin_pausar(agente, llamada):
     r = agente.enviar(MENSAJE, ruta("resenas"), CLASIFICAR, REGISTRAR, respuesta_herramientas(llamada),
                       respuesta_texto("Corregido"))
     assert r.json()["estado"] == "RESPONDIDO"
@@ -81,7 +81,7 @@ def test_en_un_mismo_turno_primero_se_registra_el_caso(agente):
         COMPENSAR, ("registrar_caso", {"codigo_reserva": "R-102", "resumen": "Sucio"})))
     assert r.json()["estado"] == "PENDIENTE_APROBACION"
     agente.decidir({"decision": "aprobar"}, respuesta_texto("Listo"))
-    assert len(agente.claude.llamadas[0]["mensajes"][-1]["content"]) == 2  # ambos resultados, en un mensaje
+    assert len(agente.modelo.llamadas[0]["mensajes"][-1]["content"]) == 2  # ambos resultados, en un mensaje
 
 
 # ---------- Decidir ----------
@@ -91,7 +91,7 @@ def test_aprobar_aplica_el_descuento_y_retoma_la_conversacion(agente, pendiente)
     assert r.status_code == 200
     assert (r.json()["decision"], r.json()["porcentaje_aplicado"], r.json()["estado"]) == ("APROBADA", 20, "RESPONDIDO")
     assert agente.compensaciones == [(f"Bearer {ADMIN}", COMPENSAR[1])]  # con el token del administrador
-    assert resultado_para_claude(agente) == {"decision": "APROBADA", "porcentaje_aplicado": 20}
+    assert resultado_para_modelo(agente) == {"decision": "APROBADA", "porcentaje_aplicado": 20}
 
     conversacion = agente.get(f"conversaciones/{pendiente['conversacion_id']}").json()
     assert conversacion["historial"][-1] == {"role": "assistant", "content": "Se aplicó el 20 %."}
@@ -106,14 +106,14 @@ def test_corregir_aplica_el_porcentaje_del_administrador(agente, pendiente):
     r = agente.decidir({"decision": "corregir", "porcentaje": 10, "motivo": "Solo limpieza"}, respuesta_texto("10 %"))
     assert (r.json()["decision"], r.json()["porcentaje_aplicado"]) == ("CORREGIDA", 10)
     assert agente.compensaciones[0][1] == {"porcentaje": 10, "motivo": "Solo limpieza"}
-    assert resultado_para_claude(agente)["motivo_del_administrador"] == "Solo limpieza"
+    assert resultado_para_modelo(agente)["motivo_del_administrador"] == "Solo limpieza"
 
 
 def test_rechazar_no_aplica_nada(agente, pendiente):
     r = agente.decidir({"decision": "rechazar", "motivo": "Sin pruebas"}, respuesta_texto("Lamentamos..."))
     assert (r.json()["decision"], r.json()["porcentaje_aplicado"], r.json()["estado"]) == ("RECHAZADA", None, "RESPONDIDO")
     assert agente.compensaciones == []
-    assert "NO se aplicó" in resultado_para_claude(agente)["indicacion"]
+    assert "NO se aplicó" in resultado_para_modelo(agente)["indicacion"]
 
 
 @pytest.mark.parametrize("cuerpo, error", [
@@ -122,18 +122,18 @@ def test_un_caso_decidido_no_admite_otra_propuesta(agente, pendiente, cuerpo, er
     # Ni al retomar, ni en un mensaje posterior.
     r = agente.decidir(cuerpo, respuesta_herramientas(COMPENSAR), respuesta_texto("Entendido"))
     assert r.json()["estado"] == "RESPONDIDO"
-    assert error in agente.claude.llamadas[1]["mensajes"][-1]["content"][0]["content"]
+    assert error in agente.modelo.llamadas[1]["mensajes"][-1]["content"][0]["content"]
     otro = agente.enviar("Insisto", ruta("resenas"), respuesta_herramientas(COMPENSAR), respuesta_texto("No"),
                          conversacion=pendiente["conversacion_id"])
     assert otro.json()["estado"] == "RESPONDIDO"
     assert agente.get("aprobaciones", ADMIN).json() == []
 
 
-def test_al_retomar_claude_recibe_el_mismo_contexto(agente):
+def test_al_retomar_el_modelo_recibe_el_mismo_contexto(agente):
     agente.enviar(MENSAJE, ruta("resenas"), CLASIFICAR, REGISTRAR, respuesta_herramientas(COMPENSAR))
-    original = agente.claude.llamadas[-1]
+    original = agente.modelo.llamadas[-1]
     agente.decidir({"decision": "aprobar"}, respuesta_texto("Listo"))
-    retomada = agente.claude.llamadas[0]
+    retomada = agente.modelo.llamadas[0]
     assert retomada["sistema"] == original["sistema"]
     assert retomada["herramientas"] == original["herramientas"]
     assert [m["role"] for m in retomada["mensajes"]] == ["user", "assistant"] * 3 + ["user"]
@@ -174,7 +174,7 @@ def test_una_propuesta_inexistente_responde_404(agente):
 def test_si_falla_el_backend_vuelve_a_quedar_pendiente(agente, pendiente, fallo):
     agente.compensacion = fallo
     assert agente.decidir({"decision": "aprobar"}).status_code == 503
-    assert agente.claude.llamadas == []
+    assert agente.modelo.llamadas == []
     agente.compensacion = 201
     assert agente.decidir({"decision": "aprobar"}, respuesta_texto("Listo")).json()["estado"] == "RESPONDIDO"
 
@@ -185,7 +185,7 @@ def test_si_ya_estaba_aplicado_informa_el_porcentaje_real(agente, pendiente):
     assert r.json()["porcentaje_aplicado"] == 10  # el que está en el backend, no el propuesto
 
 
-def test_si_falla_claude_despues_se_conserva_la_decision(agente, pendiente):
+def test_si_falla_el_modelo_despues_se_conserva_la_decision(agente, pendiente):
     r = agente.decidir({"decision": "aprobar"})
     assert (r.status_code, r.json()["decision"], r.json()["estado"]) == (200, "APROBADA", "ERROR_AGENTE")
     assert len(agente.compensaciones) == 1
@@ -198,8 +198,9 @@ def test_si_falla_claude_despues_se_conserva_la_decision(agente, pendiente):
 # ---------- Punto de control ----------
 
 def test_el_punto_de_control_conserva_el_razonamiento_firmado():
-    bloque = BetaThinkingBlock(type="thinking", thinking="", signature="firma")
+    bloque = Bloque("tool_use", id="t1", name="x", input={"a": 1}, firma="ZmlybWE=")
     punto = PuntoDeControl("sistema", [{"role": "assistant", "content": [bloque]}], [], [Llamada("t1", "x", {"a": 1})])
     recuperado = PuntoDeControl.desde_json(json.loads(json.dumps(punto.a_json())))
-    assert recuperado.mensajes[0]["content"] == [{"type": "thinking", "thinking": "", "signature": "firma"}]
+    [guardado] = recuperado.mensajes[0]["content"]
+    assert (guardado["id"], guardado["input"], guardado["firma"]) == ("t1", {"a": 1}, "ZmlybWE=")
     assert recuperado.llamadas_pendientes == [Llamada("t1", "x", {"a": 1})]

@@ -1,4 +1,4 @@
-"""Mide la exactitud del router con 16 mensajes etiquetados. Necesita la llave; el costo es mínimo.
+"""Mide la exactitud del router con 16 mensajes etiquetados. Necesita la llave de Gemini.
 
     .venv\\Scripts\\python.exe evaluar_enrutador.py
 
@@ -31,7 +31,7 @@ def main() -> None:
             print(f"      Se esperaba {caso['esperada']}. Motivo del router: {ruta.motivo}")
 
     print(f"\nExactitud: {aciertos}/{len(casos)} = {aciertos / len(casos):.0%}")
-    print(f"Costo estimado: {cliente.uso.costo_usd:.6f} USD")
+    print(f"Costo en el plan de pago: {cliente.uso.costo_usd:.6f} USD")
 
 
 if __name__ == "__main__":

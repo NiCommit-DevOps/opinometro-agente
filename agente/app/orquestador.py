@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from app.clientes.backend import ErrorPrediccion
-from app.clientes.llm import ClienteLLM
+from app.clientes.llm import ClienteLLM, LimiteAlcanzado
 from app.config import UMBRAL_CLASIFICACION
 from app.herramientas.contexto import Contexto
 from app.herramientas.registro import PideInformacion
@@ -91,10 +91,10 @@ class MesaDeAyuda:
         except ErrorPrediccion as error:
             self.traza.error("clasificar_sentimiento", str(error))
             estado, respuesta = Estado.ERROR_PREDICCION, RESPUESTA_ERROR_PREDICCION
-        except Exception as error:  # Claude, un tope o cualquier imprevisto
+        except Exception as error:  # Gemini, un tope o cualquier imprevisto
             logger.exception("Falló la atención")
             # De los errores ajenos solo se guarda el tipo: su texto podría incluir datos privados.
-            detalle = str(error) if isinstance(error, ErrorAgente) else type(error).__name__
+            detalle = str(error) if isinstance(error, ErrorAgente | LimiteAlcanzado) else type(error).__name__
             self.traza.error("agente", detalle)
             estado, respuesta = Estado.ERROR_AGENTE, RESPUESTA_ERROR_AGENTE
         return Atencion(estado, respuesta, self._ruta, self._destino, espera)

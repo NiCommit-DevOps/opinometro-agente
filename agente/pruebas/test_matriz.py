@@ -1,6 +1,6 @@
 """A7: los siete casos de la matriz de pruebas, de punta a punta.
 
-Claude y el backend son simulados: se comprueba la lógica del agente. La matriz con los
+Gemini y el backend son simulados: se comprueba la lógica del agente. La matriz con los
 servicios reales se ejecuta en E1.
 """
 
@@ -92,7 +92,7 @@ def test_caso_6_rechazar_no_aplica_el_descuento(agente):
 def test_caso_7_una_clasificacion_dudosa_no_abre_un_caso(agente):
     agente.prediccion.update(sentimiento="Positivo", probabilidad=0.5206)
     r = agente.enviar(f"Reserva R-102. {MIXTA}", ruta("resenas"), clasificar(MIXTA),
-                      # Aunque Claude insista, el código lo impide.
+                      # Aunque Gemini insista, el código lo impide.
                       respuesta_herramientas(("registrar_caso", {"codigo_reserva": "R-102", "resumen": "x"})),
                       respuesta_texto("Debe revisarla una persona."))
     assert (r.json()["estado"], r.json()["caso_id"]) == ("REVISION_HUMANA", None)

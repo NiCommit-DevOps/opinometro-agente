@@ -2,7 +2,7 @@
 
 Detalla los 7 casos de uso definidos en [01_Definicion_del_Proyecto.md](01_Definicion_del_Proyecto.md). Las carpetas, los endpoints y las tablas corresponden a [02_Arquitectura.md](02_Arquitectura.md), y los commits (B, A, F, E), a [03_Ruta_de_Desarrollo.md](03_Ruta_de_Desarrollo.md).
 
-**Actores:** Administrador = **A**, Recepcionista = **RC**. **Sistemas:** servicio de predicción (modelo del primer parcial) y API de Claude.
+**Actores:** Administrador = **A**, Recepcionista = **RC**. **Sistemas:** servicio de predicción (modelo del primer parcial) y API de Gemini.
 
 | ID | Caso de uso | Actor | Prioridad | Patrón agéntico | Commits |
 |---|---|---|---|---|---|
@@ -100,7 +100,7 @@ Autentica al usuario con correo y contraseña. El backend emite un JWT que acept
 
 ### Descripción funcional
 
-Conserva la función del primer parcial: clasificar una reseña y ver su probabilidad. Agrega el botón **«Enviar al agente»**, con el que se cumple el requisito de acceder al agente desde la aplicación web. Aquí no interviene Claude.
+Conserva la función del primer parcial: clasificar una reseña y ver su probabilidad. Agrega el botón **«Enviar al agente»**, con el que se cumple el requisito de acceder al agente desde la aplicación web. Aquí no interviene Gemini.
 
 **Precondición:** sesión iniciada y backend encendido.
 
@@ -145,7 +145,7 @@ Ninguna.
 
 ## CU03 – Atender reseña con el agente
 
-**Actor:** Administrador (A), Recepcionista (RC). **Sistemas:** servicio de predicción, API de Claude
+**Actor:** Administrador (A), Recepcionista (RC). **Sistemas:** servicio de predicción, API de Gemini
 
 **Prioridad:** Alta. **Es el caso de uso que se defiende.**
 
@@ -169,14 +169,14 @@ El usuario envía la reseña de un huésped. El agente la clasifica con el model
 
 | # | Regla |
 |---|---|
-| RN1 | El sentimiento siempre proviene del modelo del primer parcial. Claude nunca lo decide |
+| RN1 | El sentimiento siempre proviene del modelo del primer parcial. Gemini nunca lo decide |
 | RN2 | Solo una clasificación **real, negativa y ≥ 0,70** permite abrir un caso o compensar |
 | RN3 | Con menos de 0,70, de cualquier signo, la reseña queda para revisión humana |
 | RN4 | El texto clasificado debe aparecer en los mensajes del usuario |
-| RN5 | La reseña, el sentimiento, la probabilidad y el caso los toma el código; Claude no puede alterarlos |
+| RN5 | La reseña, el sentimiento, la probabilidad y el caso los toma el código; Gemini no puede alterarlos |
 | RN6 | Hay un solo caso por reseña. Clasificar **otra** reseña en la conversación reemplaza a la anterior y desvincula su caso |
 | RN7 | Todo descuento requiere aprobación (CU05). El borrador no puede prometerlo antes |
-| RN8 | Topes: 6 vueltas, 6 herramientas, 10 s para el predictor y 60 s por llamada a Claude |
+| RN8 | Topes: 6 vueltas, 6 herramientas, 10 s para el predictor y 60 s por llamada a Gemini |
 
 ### Flujo principal (mínimo viable): reseña negativa
 
@@ -184,19 +184,19 @@ El usuario envía la reseña de un huésped. El agente la clasifica con el model
    - El usuario envía `mensaje` y `conversacion_id` (nulo si es nueva).
    - El agente valida el token y el largo, y crea la `ejecucion`.
 2. **Enrutar (patrón Router):**
-   - `Enrutador` llama a Claude Haiku con el mensaje y los anteriores.
+   - `Enrutador` llama a Gemini Flash-Lite con el mensaje y los anteriores.
    - Obtiene destino, confianza y motivo, y registra un paso `RUTA`.
-   - Con destino `resenas` y confianza ≥ 0,60, continúa el especialista en reseñas (Claude Sonnet).
+   - Con destino `resenas` y confianza ≥ 0,60, continúa el especialista en reseñas (Gemini Flash).
 3. **Clasificar (patrón Tool use):**
-   - Claude solicita `clasificar_sentimiento(texto_resena)`.
+   - Gemini solicita `clasificar_sentimiento(texto_resena)`.
    - El código comprueba RN4, llama a `POST /predict` y guarda el resultado en la conversación.
-4. **Consultar la política:** Claude solicita `consultar_politica(seccion)`, por ejemplo `limpieza`.
+4. **Consultar la política:** Gemini solicita `consultar_politica(seccion)`, por ejemplo `limpieza`.
 5. **Registrar el caso:**
-   - Claude solicita `registrar_caso(codigo_reserva, resumen)`.
+   - Gemini solicita `registrar_caso(codigo_reserva, resumen)`.
    - El código comprueba RN2 y RN6, y llama a `POST /casos` con el token del usuario.
    - Es una acción de nivel **notificar**: se ejecuta y se avisa en pantalla.
 6. **Decidir si corresponde un descuento:**
-   - **Sin descuento:** Claude redacta la disculpa y termina en `RESPONDIDO`.
+   - **Sin descuento:** Gemini redacta la disculpa y termina en `RESPONDIDO`.
    - **Con descuento:** solicita `aplicar_compensacion(porcentaje, motivo)`. Es de nivel **aprobar**: se guarda el punto de control, termina en `PENDIENTE_APROBACION` y sigue en CU05.
 7. **Mostrar el resultado:** el chat presenta respuesta, sentimiento, probabilidad, ruta, estado, caso y un enlace a la traza.
 
@@ -206,7 +206,7 @@ El usuario envía la reseña de un huésped. El agente la clasifica con el model
 |---|---|---|---|
 | A1 | Positiva, ≥ 0,70 | Redacta un agradecimiento. No abre caso ni pide código de reserva | `RESPONDIDO` |
 | A2 | Menor que 0,70 | Borrador neutral y aviso de revisión. No abre caso | `REVISION_HUMANA` |
-| A3 | No está el texto de la reseña | Claude usa `pedir_informacion`. No clasifica | `FALTA_INFORMACION` |
+| A3 | No está el texto de la reseña | Gemini usa `pedir_informacion`. No clasifica | `FALTA_INFORMACION` |
 | A4 | Negativa, pero sin código de reserva | Clasifica y luego pide el código. Cuando llega («R-102»), continúa sin volver a clasificar | `FALTA_INFORMACION` |
 | A5 | Saludo o confianza de la ruta < 0,60 | El especialista `general` saluda (`RESPONDIDO`) o pide una aclaración (`FALTA_INFORMACION`) | Según el caso |
 | A6 | Pregunta sobre el hotel | Continúa en CU04 | — |
@@ -216,13 +216,13 @@ El usuario envía la reseña de un huésped. El agente la clasifica con el model
 | # | Situación | Respuesta | Estado |
 |---|---|---|---|
 | E1 | Ajena al hotel | Mensaje fijo sobre lo que puede hacer; ninguna herramienta | `FUERA_DE_ALCANCE` |
-| E2 | Mensaje vacío o demasiado largo | **422**; no se llama a Claude | — |
+| E2 | Mensaje vacío o demasiado largo | **422**; no se llama a Gemini | — |
 | E3 | Hay una aprobación pendiente | **409**: «Esta conversación espera una decisión» | — |
 | E4 | Conversación de otro usuario | **404** | — |
 | E5 | Predictor apagado, lento, con error o en **modo simulado** | «El servicio de predicción no está disponible. No puedo evaluar la reseña; inténtalo más tarde.» Se detiene | `ERROR_PREDICCION` |
-| E6 | Claude pide una herramienta con datos inválidos | El error vuelve a Claude para que lo corrija, dentro de los topes | Continúa |
-| E7 | Falla `POST /casos` | El error vuelve a Claude, que informa que el caso **no** se registró | Continúa |
-| E8 | Falla Claude o se alcanza un tope | «No pude completar la atención. Debe continuarla una persona.» | `ERROR_AGENTE` |
+| E6 | Gemini pide una herramienta con datos inválidos | El error vuelve a Gemini para que lo corrija, dentro de los topes | Continúa |
+| E7 | Falla `POST /casos` | El error vuelve a Gemini, que informa que el caso **no** se registró | Continúa |
+| E8 | Falla Gemini o se alcanza un tope | «No pude completar la atención. Debe continuarla una persona.» | `ERROR_AGENTE` |
 
 ### Funcionalidades extras
 
@@ -258,7 +258,7 @@ Los números corresponden a la matriz de pruebas de E1.
 
 ## CU04 – Consultar políticas con el agente
 
-**Actor:** Administrador (A), Recepcionista (RC). **Sistema:** API de Claude
+**Actor:** Administrador (A), Recepcionista (RC). **Sistema:** API de Gemini
 
 **Prioridad:** Alta
 
@@ -277,11 +277,11 @@ Responde preguntas sobre el hotel citando sus políticas. Comparte el chat con C
 ### Flujo principal (mínimo viable)
 
 1. **Enviar la pregunta (`POST /agente/mensajes`):** por ejemplo, «¿Hasta qué hora es el check-out?».
-2. **Enrutar (patrón Router):** Haiku devuelve `consultas` con confianza ≥ 0,60.
+2. **Enrutar (patrón Router):** Flash-Lite devuelve `consultas` con confianza ≥ 0,60.
 3. **Consultar (patrón Tool use):**
-   - El especialista (Sonnet) elige la sección y solicita `consultar_politica(seccion)`.
+   - El especialista (Flash) elige la sección y solicita `consultar_politica(seccion)`.
    - El código lee esa sección de `politicas.md`.
-4. **Responder:** Claude redacta la respuesta y cita la sección. Estado `RESPONDIDO`.
+4. **Responder:** Gemini redacta la respuesta y cita la sección. Estado `RESPONDIDO`.
 
 ### Flujos alternativos y excepciones
 
@@ -290,9 +290,9 @@ Responde preguntas sobre el hotel citando sus políticas. Comparte el chat con C
 | La pregunta abarca varias secciones | Consulta varias, dentro de los topes | `RESPONDIDO` |
 | Las políticas no contienen la respuesta, por ejemplo un precio | Lo dice y no inventa el dato | `RESPONDIDO` |
 | La pregunta es ambigua | Pide una aclaración | `FALTA_INFORMACION` |
-| Claude pide una sección inexistente | La validación la rechaza y Claude elige otra | Continúa |
+| Gemini pide una sección inexistente | La validación la rechaza y Gemini elige otra | Continúa |
 | El backend está apagado | **Funciona igual**: no necesita al predictor | `RESPONDIDO` |
-| Falla Claude | Igual que CU03, E8 | `ERROR_AGENTE` |
+| Falla Gemini | Igual que CU03, E8 | `ERROR_AGENTE` |
 
 ### Funcionalidades extras
 
@@ -322,7 +322,7 @@ Las políticas no están en la base de datos, sino en `agente/datos/politicas.md
 
 ## CU05 – Decidir compensación
 
-**Actor:** Administrador (A). **Sistema:** API de Claude
+**Actor:** Administrador (A). **Sistema:** API de Gemini
 
 **Prioridad:** Alta
 
@@ -355,15 +355,15 @@ Implementa el patrón **Human in the loop**. El agente quiere aplicar un descuen
 3. **Aprobar (`POST /agente/aprobaciones/{id}/decision`):** envía `{"decision": "aprobar"}`.
 4. **Reservar la decisión:** el agente actualiza la aprobación *solo si sigue pendiente*. Así, dos clics simultáneos no la aplican dos veces.
 5. **Aplicar el descuento:** el agente llama a `POST /casos/{id}/compensacion` con el token **del administrador**.
-6. **Reanudar:** recupera el punto de control, entrega el resultado a Claude y este redacta la respuesta final. La ejecución pasa a `RESPONDIDO`.
+6. **Reanudar:** recupera el punto de control, entrega el resultado a Gemini y este redacta la respuesta final. La ejecución pasa a `RESPONDIDO`.
 7. **Avisar:** el recepcionista ve la respuesta final en su chat, que consulta `GET /agente/conversaciones/{id}`.
 
 ### Flujos alternativos
 
 | # | Decisión | Petición | Comportamiento |
 |---|---|---|---|
-| A1 | **Corregir** | `{"decision": "corregir", "porcentaje": 10, "motivo": "..."}` | Aplica el nuevo porcentaje e informa el cambio a Claude. La aprobación queda `CORREGIDA` |
-| A2 | **Rechazar** | `{"decision": "rechazar", "motivo": "..."}` | No llama al backend. Claude recibe el motivo y redacta una respuesta sin descuento. Queda `RECHAZADA` |
+| A1 | **Corregir** | `{"decision": "corregir", "porcentaje": 10, "motivo": "..."}` | Aplica el nuevo porcentaje e informa el cambio a Gemini. La aprobación queda `CORREGIDA` |
+| A2 | **Rechazar** | `{"decision": "rechazar", "motivo": "..."}` | No llama al backend. Gemini recibe el motivo y redacta una respuesta sin descuento. Queda `RECHAZADA` |
 
 ### Excepciones
 
@@ -374,7 +374,7 @@ Implementa el patrón **Human in the loop**. El agente quiere aplicar un descuen
 | E3 | Ya fue decidida | **409** |
 | E4 | El backend falla al aplicar el descuento | **503**; la aprobación vuelve a `PENDIENTE` y se puede reintentar |
 | E5 | Al reintentar, el backend responde que ya se había aplicado | Se toma como aplicado y continúa |
-| E6 | Claude falla **después** de aplicarlo | Se conserva la decisión, porque el descuento ya existe. La ejecución queda en `ERROR_AGENTE` |
+| E6 | Gemini falla **después** de aplicarlo | Se conserva la decisión, porque el descuento ya existe. La ejecución queda en `ERROR_AGENTE` |
 
 ### Funcionalidades extras
 
@@ -501,7 +501,7 @@ Muestra, paso a paso, qué hizo el agente. Cumple el requisito de **registrar la
 | 6 | `DECISION_HUMANA` | aprobar | Decidió el administrador |
 | 7 | `HERRAMIENTA` | `aplicar_compensacion` | Descuento del 20 % aplicado |
 
-Es ilustrativo: Claude puede variar el orden o la cantidad de consultas.
+Es ilustrativo: Gemini puede variar el orden o la cantidad de consultas.
 
 ### Flujos alternativos y excepciones
 
@@ -511,7 +511,7 @@ Es ilustrativo: Claude puede variar el orden o la cantidad de consultas.
 | La ejecución espera aprobación | Se muestran los pasos hasta la pausa |
 | La ejecución falló | El paso `ERROR` aparece resaltado |
 
-**Privacidad:** nunca se guardan contraseñas, tokens de sesión ni la llave de Claude.
+**Privacidad:** nunca se guardan contraseñas, tokens de sesión ni la llave de Gemini.
 
 ### Funcionalidades extras
 

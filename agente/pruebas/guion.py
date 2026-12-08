@@ -15,7 +15,7 @@ def respuesta_texto(texto: str, stop_reason: str = "end_turn") -> SimpleNamespac
 
 
 def respuesta_herramientas(*llamadas: tuple[str, dict]) -> SimpleNamespace:
-    """Respuesta en la que Claude pide una o más herramientas: (nombre, argumentos)."""
+    """Respuesta en la que Gemini pide una o más herramientas: (nombre, argumentos)."""
     bloques = [
         SimpleNamespace(type="tool_use", id=f"t{i}", name=nombre, input=entrada)
         for i, (nombre, entrada) in enumerate(llamadas, 1)

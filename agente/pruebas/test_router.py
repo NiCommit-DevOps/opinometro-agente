@@ -1,4 +1,4 @@
-"""A4: el router dirige cada mensaje a quien corresponde. Claude es simulado."""
+"""A4: el router dirige cada mensaje a quien corresponde. Gemini es simulado."""
 
 import json
 from collections import Counter

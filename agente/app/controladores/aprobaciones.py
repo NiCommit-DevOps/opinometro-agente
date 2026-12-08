@@ -49,10 +49,10 @@ def decidir(
     if decision.tipo != "rechazar":
         aplicado = _aplicar_descuento(sesion, aprobacion, decision, admin, backend)
 
-    # Desde aquí la decisión es definitiva, aunque Claude falle.
+    # Desde aquí la decisión es definitiva, aunque Gemini falle.
     ejecucion, conversacion = aprobacion.ejecucion, aprobacion.ejecucion.conversacion
     traza = TrazaBD(sesion, ejecucion.id)
-    resultado = decision.para_claude(aplicado)
+    resultado = decision.para_modelo(aplicado)
     traza.decision(decision.tipo, {"decidido_por": admin.id, **resultado})
     if aplicado is not None:
         traza.descuento_aplicado(aprobacion.accion["nombre"], aplicado)

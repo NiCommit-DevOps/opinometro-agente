@@ -2,7 +2,7 @@
 
 Adaptado de `09-human-in-the-loop/punto_de_control.py` del repositorio de clase
 `kenjikv/patrones-agenticos`. Cambios: se guarda en una columna JSONB, no en un archivo, e
-incluye las instrucciones, porque Claude exige retomar con el mismo contexto.
+incluye las instrucciones, para retomar con el mismo contexto.
 """
 
 from dataclasses import asdict, dataclass
@@ -43,7 +43,7 @@ class PuntoDeControl:
 
 
 def _contenido_a_json(contenido: Any) -> Any:
-    """Conserva completos los bloques de Claude, incluido `thinking` con su firma."""
+    """Conserva completos los bloques del modelo, incluida la firma de su razonamiento."""
     if isinstance(contenido, str):
         return contenido
     return [_bloque_a_json(b) for b in contenido]
@@ -52,6 +52,4 @@ def _contenido_a_json(contenido: Any) -> Any:
 def _bloque_a_json(bloque: Any) -> dict:
     if isinstance(bloque, dict):
         return bloque
-    if hasattr(bloque, "model_dump"):
-        return bloque.model_dump(mode="json", exclude_none=True)  # bloque real del SDK
-    return dict(vars(bloque))  # bloque del doble de prueba
+    return dict(vars(bloque))

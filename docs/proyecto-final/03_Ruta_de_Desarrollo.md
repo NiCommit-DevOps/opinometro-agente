@@ -13,7 +13,7 @@ El orden es B → A → F → E, porque cada etapa usa la anterior.
 
 ## Antes de empezar
 
-- [ ] Crear una llave de la API de Anthropic y cargarle saldo.
+- [ ] Crear una llave gratuita de la API de Gemini, en Google AI Studio.
 - [ ] Tener a mano la contraseña del usuario `postgres`.
 - [ ] Avisar al grupo que se reutiliza el código del primer parcial.
 - [ ] Crear en GitHub **un** repositorio vacío, sin README: `opinometro-agente`.
@@ -130,7 +130,7 @@ Copy-Item backend\.env.example backend\.env     # y completar DB_PASSWORD
 
 **Pasos**
 1. Crear la carpeta `agente/` con su propio `.venv`.
-2. Adaptar `ClienteLLM` desde `patrones-agenticos/comun/cliente.py`, **citando la fuente**, y agregarle `timeout=60`.
+2. Adaptar `ClienteLLM` desde `patrones-agenticos/comun/cliente.py`, **citando la fuente**: usa Gemini, con un límite de 60 s por llamada.
 3. Escribir seis políticas breves: check-in y check-out, limpieza, equipos averiados, ruido, compensaciones y cancelaciones. La de compensaciones fija los porcentajes: limpieza 10 %, equipo averiado 15 %, ambos 20 %.
 
 **Verificación:** `GET /salud` → 200 y una prueba manual de `ClienteLLM` recibe respuesta.
@@ -162,14 +162,14 @@ Copy-Item backend\.env.example backend\.env     # y completar DB_PASSWORD
 **Archivos:** `app/patrones/especialistas/especialista.py`, `resenas.py`, `app/herramientas/registrar_caso.py`.
 
 **Pasos**
-1. Adaptar el bucle de `07/especialista.py`: llamar a Claude → ejecutar **todas** las herramientas del turno → devolver los resultados en un solo mensaje → repetir.
+1. Adaptar el bucle de `07/especialista.py`: llamar a Gemini → ejecutar **todas** las herramientas del turno → devolver los resultados en un solo mensaje → repetir.
 2. Poner los topes de 6 vueltas y 6 herramientas.
 3. Hacer que `registrar_caso` exija una clasificación real, negativa y ≥ 0,70, y use esos datos.
 4. Escribir el prompt: rol, pasos, qué hacer si falta la reserva y prohibición de prometer descuentos no aprobados.
 
 **Verificación:** la reseña negativa registra un caso; la positiva no; la mixta tampoco.
 
-**Cómo explicarlo:** «Claude elige el paso; el código limita qué puede hacer y cuántas veces».
+**Cómo explicarlo:** «Gemini elige el paso; el código limita qué puede hacer y cuántas veces».
 
 ### A4 · Router (Router y especialistas, CU04)
 
@@ -179,7 +179,7 @@ Copy-Item backend\.env.example backend\.env     # y completar DB_PASSWORD
 
 **Pasos**
 1. Definir `Ruta`: destino (`resenas`, `consultas`, `general`, `fuera_de_alcance`), confianza y motivo.
-2. Clasificar con Haiku y salida estructurada, **incluyendo los últimos mensajes**. Si no, una respuesta como «R-102» parecería ajena.
+2. Clasificar con Flash-Lite y salida estructurada, **incluyendo los últimos mensajes**. Si no, una respuesta como «R-102» parecería ajena.
 3. Confianza menor que 0,60 → el especialista `general` pide una aclaración.
 4. Fuera de alcance → respuesta fija, sin llamar al especialista.
 5. Escribir 16 mensajes con su ruta esperada, algunos difíciles, y medir con `evaluar_enrutador.py`.
@@ -197,7 +197,7 @@ Copy-Item backend\.env.example backend\.env     # y completar DB_PASSWORD
 **Pasos**
 1. Crear las entidades de `conversacion`, `ejecucion` y `paso`, cuyas tablas ya existen desde B2. Guardar entre turnos solo el texto, más la clasificación y el caso vigentes.
 2. Guardar cada ruta, herramienta, resultado, error y duración. No registrar tokens ni la llave.
-3. Crear `POST /agente/mensajes` y las consultas, protegidos con JWT. Declararlos con `def`, no `async def`, porque el cliente de Claude es síncrono. Crear un `ClienteLLM` y un especialista por solicitud.
+3. Crear `POST /agente/mensajes` y las consultas, protegidos con JWT. Declararlos con `def`, no `async def`, porque el cliente de Gemini es síncrono. Crear un `ClienteLLM` y un especialista por solicitud.
 4. Determinar el estado en el código: `ErrorPrediccion` → `ERROR_PREDICCION`, clasificación menor que 0,70 → `REVISION_HUMANA`. Para `FALTA_INFORMACION`, agregar la herramienta `pedir_informacion(pregunta)`, que termina el turno.
 
 **Verificación:** enviar un mensaje y leer su traza completa. Un recepcionista no puede ver la de otro.
@@ -212,10 +212,10 @@ Copy-Item backend\.env.example backend\.env     # y completar DB_PASSWORD
 
 **Pasos**
 1. Antes de cada herramienta, consultar `PoliticaAprobacion`: automático, notificar o aprobar.
-2. Si exige aprobación, guardar en `JSONB` el historial, los resultados listos, las llamadas pendientes y el contexto (reseña, clasificación y por qué lo propone), y responder `PENDIENTE_APROBACION`. Conservar completos los bloques de Claude, incluido `thinking`; si se recortan, la reanudación falla.
+2. Si exige aprobación, guardar en `JSONB` el historial, los resultados listos, las llamadas pendientes y el contexto (reseña, clasificación y por qué lo propone), y responder `PENDIENTE_APROBACION`. Conservar completos los bloques de Gemini, incluido `thinking`; si se recortan, la reanudación falla.
 3. Al decidir, marcar la aprobación con una sola actualización condicionada a que siga pendiente. Si no cambió ninguna fila, responder 409.
 4. Aprobar o corregir → ejecutar con el token **del administrador**. Rechazar → devolver el motivo al modelo y no admitir otra propuesta para ese caso. En ambos casos, continuar hasta la respuesta final.
-5. Si el backend falla al ejecutar, devolver la aprobación a pendiente. Si falla Claude después, conservar la decisión y terminar en `ERROR_AGENTE`: el descuento ya se aplicó.
+5. Si el backend falla al ejecutar, devolver la aprobación a pendiente. Si falla Gemini después, conservar la decisión y terminar en `ERROR_AGENTE`: el descuento ya se aplicó.
 
 **Verificación:** aprobar, corregir y rechazar funcionan; decidir dos veces → 409; reiniciar el agente no pierde la pausa.
 
@@ -369,7 +369,7 @@ Los casos 1 a 5 son obligatorios. La reseña del caso 1, sin el código de reser
 
 | Pregunta | Respuesta corta |
 |---|---|
-| ¿Por qué no usar solo Claude para el sentimiento? | El enunciado exige el modelo propio, y su exactitud está medida: 93,5 % |
+| ¿Por qué no usar solo Gemini para el sentimiento? | El enunciado exige el modelo propio, y su exactitud está medida: 93,5 % |
 | ¿Dónde decide el modelo de lenguaje? | En la ruta y en cada paso del especialista: preguntar, usar una herramienta o responder |
 | ¿Qué pasa si falla el predictor? | Se detiene y avisa; nunca inventa un sentimiento |
 | ¿Puede el agente saltarse la aprobación? | No: la frena el código del agente y, además, el backend exige rol administrador |
