@@ -1,0 +1,29 @@
+{
+  "id": 3,
+  "conversacion_id": 3,
+  "mensaje": "Escríbeme un programa que ordene una lista",
+  "ruta": "fuera_de_alcance",
+  "estado": "FUERA_DE_ALCANCE",
+  "creada_en": "2026-12-08T09:42:23.073177-04:00",
+  "confianza_ruta": 1,
+  "respuesta": "Eso está fuera de lo que puedo hacer. Puedo ayudarte a atender reseñas de huéspedes o a consultar las políticas del hotel.",
+  "tokens_entrada": 267,
+  "tokens_salida": 42,
+  "costo_usd": 0.000185,
+  "pasos": [
+    {
+      "orden": 1,
+      "tipo": "RUTA",
+      "nombre": "fuera_de_alcance",
+      "nivel": null,
+      "entrada": null,
+      "resultado": {
+        "motivo": "pide programar una lista",
+        "destino": "fuera_de_alcance",
+        "confianza": 1
+      },
+      "duracion_ms": 5144,
+      "creado_en": "2026-12-08T09:42:28.221395-04:00"
+    }
+  ]
+}

@@ -140,12 +140,12 @@ agente/
 │   │
 │   ├── patrones/
 │   │   ├── router/                  → PATRÓN 7
-│   │   │   └── enrutador.py         → Ruta y Enrutador (Flash-Lite, umbral 0,60)
+│   │   │   └── enrutador.py         → Ruta y Enrutador (umbral 0,60)
 │   │   ├── especialistas/           → PATRONES 7 y 1
 │   │   │   ├── especialista.py      → Bucle de Tool use con topes
-│   │   │   ├── resenas.py           → Flash, todas las herramientas
-│   │   │   ├── consultas.py         → Flash, solo lectura de políticas
-│   │   │   └── general.py           → Flash-Lite, sin herramientas
+│   │   │   ├── resenas.py           → todas las herramientas
+│   │   │   ├── consultas.py         → solo lectura de políticas
+│   │   │   └── general.py           → Sin herramientas
 │   │   └── human_in_the_loop/       → PATRÓN 9
 │   │       ├── politica_aprobacion.py → Nivel: automático, notificar o aprobar
 │   │       ├── puerta_humana.py     → Llamada, Decision y PuertaDiferida
@@ -214,7 +214,7 @@ El prompt orienta; estas reglas se cumplen aunque el modelo se equivoque.
 1. `registrar_caso` y `aplicar_compensacion` fallan si no hubo antes una clasificación **real, negativa y ≥ 0,70** en esa conversación. La reseña, el sentimiento, la probabilidad y el caso los toma el código, no el modelo.
 2. `texto_resena` debe aparecer en los mensajes del usuario. El modelo no puede clasificar un texto inventado.
 3. Si `/predict` devuelve `"modo": "simulado"`, **se trata como fallo**. Sin el `.pkl`, la API base responde siempre «Positivo, 90 %».
-4. Topes: 6 vueltas, 6 herramientas, 10 s para el predictor y 60 s por llamada a Gemini.
+4. Topes: 8 vueltas, 8 herramientas, 10 s para el predictor y 60 s por llamada a Gemini.
 5. Una herramienta desconocida por la política siempre requiere aprobación.
 6. Si el administrador rechaza una compensación, ese caso no admite otra propuesta.
 7. Una conversación con una aprobación pendiente no acepta mensajes nuevos (409).
@@ -401,7 +401,7 @@ Las fechas usan `TIMESTAMPTZ`. Las pruebas automáticas usan otra base, `opinome
 | `DB_USERNAME`, `DB_PASSWORD` | Sí | Sí | No | `opinometro` y su clave |
 | `ORIGENES_PERMITIDOS` | Sí | Sí | No | `http://127.0.0.1:5173` |
 | `GEMINI_API_KEY` | No | Sí | **Nunca** | — |
-| `MODELO`, `MODELO_RAPIDO` | No | Sí | No | `gemini-3.8-flash`, `gemini-3.5-flash-lite` |
+| `MODELO`, `MODELO_RAPIDO` | No | Sí | No | `gemini-3.5-flash-lite` |
 | `BACKEND_URL` | No | Sí | No | `http://127.0.0.1:8000` |
 | `VITE_BACKEND_URL`, `VITE_AGENTE_URL` | No | No | Sí | `http://127.0.0.1:8000`, `http://127.0.0.1:8001` |
 

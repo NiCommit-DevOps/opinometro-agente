@@ -63,7 +63,7 @@ def cargar_config() -> Config:
         raise RuntimeError("Falta GEMINI_API_KEY. Copia agente/.env.example como agente/.env y pega tu llave.")
     return Config(
         api_key=api_key,
-        modelo=leer("MODELO", "gemini-3.8-flash"),
+        modelo=leer("MODELO", "gemini-3.5-flash-lite"),
         modelo_rapido=leer("MODELO_RAPIDO", "gemini-3.5-flash-lite"),
     )
 

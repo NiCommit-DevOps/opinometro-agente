@@ -7,7 +7,7 @@ from app.patrones.especialistas.especialista import Especialista
 from app.traza import Traza
 
 INSTRUCCIONES = """\
-Respondes preguntas de los empleados de un hotel sobre sus políticas. Responde en español, de forma breve y cordial.
+Respondes preguntas de los empleados de un hotel sobre sus políticas. Responde en español, de forma breve y cordial, en texto simple y sin Markdown.
 
 - Antes de responder, lee la sección que corresponda con consultar_politica; si hace falta, más de una.
 - Indica de qué política sale el dato, por ejemplo: «Según la política de check-in y check-out, ...».

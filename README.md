@@ -2,7 +2,7 @@
 
 Proyecto final de Tópicos y Programación Avanzada. Agrega un agente de inteligencia artificial a Opinómetro, el clasificador de reseñas de hoteles del primer parcial.
 
-**Estado:** funcionalidades completas. Faltan las evidencias y el informe final.
+**Estado:** funcionalidades completas y probadas; ver las [evidencias](evidencias/README.md). Falta el informe final.
 
 ## Proyecto base
 
@@ -25,6 +25,7 @@ El primer commit incorpora ese código, junto con la interfaz original, que lueg
 | `agente/` | Servicio del agente de IA |
 | `base_datos/` | Scripts SQL de PostgreSQL |
 | `frontend/` | Interfaz en React |
+| `evidencias/` | Casos de prueba ejecutados, con sus trazas |
 | `docs/proyecto-final/` | Documentación del proyecto final |
 
 ## Instalación en Windows

@@ -119,11 +119,11 @@ El enunciado exige dos patrones. La defensa se centra en **Router** y **Human in
 
 ```mermaid
 flowchart TD
-    U[Mensaje del recepcionista] --> R{{"ROUTER<br/>Gemini Flash-Lite"}}
+    U[Mensaje del recepcionista] --> R{{"ROUTER<br/>Gemini"}}
     R -->|fuera de alcance| F[Respuesta fija]
     R -->|saludo o confianza baja| Q[Especialista general<br/>saluda o pide aclaración]
     R -->|consulta| EC[Especialista en consultas]
-    R -->|reseña| ER[Especialista en reseñas<br/>Gemini Flash]
+    R -->|reseña| ER[Especialista en reseñas<br/>Gemini]
     EC -->|TOOL USE| POL[(Políticas)]
     ER -->|TOOL USE| CLF["clasificar_sentimiento<br/>modelo del primer parcial"]
     CLF -->|falla| X[Aviso claro, sin inventar]
@@ -152,7 +152,7 @@ flowchart TD
 |---|---|
 | Un agente donde bastaba un prompt | Se usa porque hay herramientas y caminos distintos |
 | Herramientas mal descritas | Cada una declara cuándo usarla y valida sus argumentos |
-| Bucles sin tope | Máximo 6 vueltas y 6 herramientas por ejecución |
+| Bucles sin tope | Máximo 8 vueltas y 8 herramientas por ejecución |
 | Confiar sin verificar | El código comprueba umbrales, porcentajes y permisos |
 | Pedir permiso para todo | Solo se aprueba el descuento; leer es automático y abrir un caso solo se notifica |
 
@@ -164,7 +164,7 @@ Comparé el diseño con `patrones-agenticos` (commit `6c2a02f`). La elección de
 |---|---|---|---|
 | **Tool use** (01) | Pausa y resultados operan sobre la acción real | La herramienta `proponer_compensacion` en realidad aplicaba el descuento | Se llama `aplicar_compensacion` y toma el caso de la conversación |
 | **Tool use** (01) | Todo `tool_use` recibe su `tool_result` | Cortar el turno al pedir información dejaba uno sin responder, y la API rechaza ese historial | Entre turnos solo se guarda texto; los bloques completos, solo durante una pausa |
-| **Router** (07) | Hay un especialista `general` para saludos y aclaraciones | No existía | Se agrega, con Flash-Lite y sin herramientas |
+| **Router** (07) | Hay un especialista `general` para saludos y aclaraciones | No existía | Se agrega, sin herramientas |
 | **Router** (07) | Mide el enrutador con 16 casos etiquetados | No se medía, y la presentación lo señala como error | Se agregan `casos_enrutador.json` y `evaluar_enrutador.py` |
 | **Human in the loop** (09) | Tres niveles: automático, notificar y aprobar | Solo dos | `registrar_caso` pasa a *notificar* |
 | **Human in the loop** (09) | La persona ve por qué el agente propone la acción | Faltaba ese contexto | Se guarda y se muestra al aprobar |
@@ -203,7 +203,7 @@ El docente pide **un solo repositorio**. Se usa la carpeta `Proyecto Agente IA/`
 | **Backend** | Python 3.12, FastAPI, SQLAlchemy, psycopg 3, PyJWT, argon2-cffi, scikit-learn | Es el stack del primer parcial. En Spring Boot, el modelo necesitaría igual un servicio Python |
 | **Agente** | Python 3.12, FastAPI, SDK `google-genai`, Pydantic, httpx, SQLAlchemy, psycopg 3, PyJWT | Sin frameworks, como en clase: el patrón queda visible |
 | **Base de datos** | PostgreSQL 18 | Ya la tienes instalada y la usas en Plaza Center. `JSONB` guarda bien las trazas y las pausas del agente |
-| **Modelos** | `gemini-3.8-flash` (especialistas), `gemini-3.5-flash-lite` (router) | Tienen plan gratuito; lo simple va al modelo más liviano. En clase se usó Claude, que exige comprar saldo |
+| **Modelos** | `gemini-3.5-flash-lite` | Tiene plan gratuito y en las pruebas se saturó menos que `gemini-3.8-flash`. El router razona menos que los especialistas. En clase se usó Claude, que exige comprar saldo |
 | **Frontend** | React, TypeScript, Vite, React Router, Tailwind CSS 4, Axios, SWR | Las que ya usas en Plaza Center |
 | **Pruebas** | pytest, `TestClient` de FastAPI | El agente se prueba sin internet ni gasto |
 

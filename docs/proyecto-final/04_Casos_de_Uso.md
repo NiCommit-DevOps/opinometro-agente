@@ -176,7 +176,7 @@ El usuario envía la reseña de un huésped. El agente la clasifica con el model
 | RN5 | La reseña, el sentimiento, la probabilidad y el caso los toma el código; Gemini no puede alterarlos |
 | RN6 | Hay un solo caso por reseña. Clasificar **otra** reseña en la conversación reemplaza a la anterior y desvincula su caso |
 | RN7 | Todo descuento requiere aprobación (CU05). El borrador no puede prometerlo antes |
-| RN8 | Topes: 6 vueltas, 6 herramientas, 10 s para el predictor y 60 s por llamada a Gemini |
+| RN8 | Topes: 8 vueltas, 8 herramientas, 10 s para el predictor y 60 s por llamada a Gemini |
 
 ### Flujo principal (mínimo viable): reseña negativa
 
@@ -184,9 +184,9 @@ El usuario envía la reseña de un huésped. El agente la clasifica con el model
    - El usuario envía `mensaje` y `conversacion_id` (nulo si es nueva).
    - El agente valida el token y el largo, y crea la `ejecucion`.
 2. **Enrutar (patrón Router):**
-   - `Enrutador` llama a Gemini Flash-Lite con el mensaje y los anteriores.
+   - `Enrutador` llama a Gemini con el mensaje y los anteriores.
    - Obtiene destino, confianza y motivo, y registra un paso `RUTA`.
-   - Con destino `resenas` y confianza ≥ 0,60, continúa el especialista en reseñas (Gemini Flash).
+   - Con destino `resenas` y confianza ≥ 0,60, continúa el especialista en reseñas (Gemini).
 3. **Clasificar (patrón Tool use):**
    - Gemini solicita `clasificar_sentimiento(texto_resena)`.
    - El código comprueba RN4, llama a `POST /predict` y guarda el resultado en la conversación.
@@ -277,9 +277,9 @@ Responde preguntas sobre el hotel citando sus políticas. Comparte el chat con C
 ### Flujo principal (mínimo viable)
 
 1. **Enviar la pregunta (`POST /agente/mensajes`):** por ejemplo, «¿Hasta qué hora es el check-out?».
-2. **Enrutar (patrón Router):** Flash-Lite devuelve `consultas` con confianza ≥ 0,60.
+2. **Enrutar (patrón Router):** Gemini devuelve `consultas` con confianza ≥ 0,60.
 3. **Consultar (patrón Tool use):**
-   - El especialista (Flash) elige la sección y solicita `consultar_politica(seccion)`.
+   - El especialista elige la sección y solicita `consultar_politica(seccion)`.
    - El código lee esa sección de `politicas.md`.
 4. **Responder:** Gemini redacta la respuesta y cita la sección. Estado `RESPONDIDO`.
 

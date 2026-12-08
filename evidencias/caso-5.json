@@ -1,0 +1,41 @@
+{
+  "id": 7,
+  "conversacion_id": 7,
+  "mensaje": "Reserva R-102. El baño estaba sucio, el aire acondicionado no funcionó en toda la noche y nadie nos dio una solución. Pésimo servicio.",
+  "ruta": "resenas",
+  "estado": "ERROR_PREDICCION",
+  "creada_en": "2026-12-08T09:44:26.121617-04:00",
+  "confianza_ruta": 1,
+  "respuesta": "El servicio de predicción no está disponible. No puedo evaluar la reseña; inténtalo más tarde.",
+  "tokens_entrada": 1488,
+  "tokens_salida": 206,
+  "costo_usd": 0.000961,
+  "pasos": [
+    {
+      "orden": 1,
+      "tipo": "RUTA",
+      "nombre": "resenas",
+      "nivel": null,
+      "entrada": null,
+      "resultado": {
+        "motivo": "El empleado comparte la queja y reseña de un huésped sobre una reserva.",
+        "destino": "resenas",
+        "confianza": 1
+      },
+      "duracion_ms": 21986,
+      "creado_en": "2026-12-08T09:44:48.111830-04:00"
+    },
+    {
+      "orden": 2,
+      "tipo": "ERROR",
+      "nombre": "clasificar_sentimiento",
+      "nivel": null,
+      "entrada": null,
+      "resultado": {
+        "error": "Falló /predict (ConnectError)."
+      },
+      "duracion_ms": null,
+      "creado_en": "2026-12-08T09:44:59.632242-04:00"
+    }
+  ]
+}

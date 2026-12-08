@@ -1,0 +1,45 @@
+{
+  "id": 4,
+  "conversacion_id": 4,
+  "mensaje": "La ubicación era excelente, pero la habitación era pequeña y el desayuno no estaba incluido.",
+  "ruta": "resenas",
+  "estado": "REVISION_HUMANA",
+  "creada_en": "2026-12-08T09:42:30.337399-04:00",
+  "confianza_ruta": 0.95,
+  "respuesta": "Sentimiento: Positivo (probabilidad: 0.52).\nEsta reseña requiere revisión humana, por lo que no se registró ningún caso.\n\nBorrador para el huésped:\nEstimado huésped, agradecemos mucho sus comentarios sobre la excelente ubicación. Tomamos nota de sus observaciones sobre el tamaño de la habitación y el desayuno para seguir mejorando nuestros servicios. Esperamos recibirlo nuevamente muy pronto.",
+  "tokens_entrada": 2803,
+  "tokens_salida": 751,
+  "costo_usd": 0.002718,
+  "pasos": [
+    {
+      "orden": 1,
+      "tipo": "RUTA",
+      "nombre": "resenas",
+      "nivel": null,
+      "entrada": null,
+      "resultado": {
+        "motivo": "El mensaje comparte una reseña o comentario de un huésped sobre la habitación y el desayuno.",
+        "destino": "resenas",
+        "confianza": 0.95
+      },
+      "duracion_ms": 4536,
+      "creado_en": "2026-12-08T09:42:34.877179-04:00"
+    },
+    {
+      "orden": 2,
+      "tipo": "HERRAMIENTA",
+      "nombre": "clasificar_sentimiento",
+      "nivel": "AUTOMATICO",
+      "entrada": {
+        "texto_resena": "La ubicación era excelente, pero la habitación era pequeña y el desayuno no estaba incluido."
+      },
+      "resultado": {
+        "sentimiento": "Positivo",
+        "probabilidad": 0.5206,
+        "requiere_revision_humana": true
+      },
+      "duracion_ms": 27,
+      "creado_en": "2026-12-08T09:42:40.127480-04:00"
+    }
+  ]
+}

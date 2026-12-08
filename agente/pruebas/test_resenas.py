@@ -144,19 +144,19 @@ def test_otra_resena_desvincula_el_caso_anterior(anterior, caso_esperado):
 
 # ---------- Topes y fallos ----------
 
-def test_se_detiene_a_las_seis_vueltas():
-    with pytest.raises(ErrorAgente, match="6 vueltas"):
-        atender(*[respuesta_herramientas(POLITICA)] * 6)
+def test_se_detiene_a_las_ocho_vueltas():
+    with pytest.raises(ErrorAgente, match="8 vueltas"):
+        atender(*[respuesta_herramientas(POLITICA)] * 8)
 
 
-def test_seis_herramientas_se_permiten():
-    assert atender(respuesta_herramientas(*[POLITICA] * 6), respuesta_texto("Listo"))[0] == "Listo"
+def test_ocho_herramientas_se_permiten():
+    assert atender(respuesta_herramientas(*[POLITICA] * 8), respuesta_texto("Listo"))[0] == "Listo"
 
 
 def test_si_un_turno_supera_el_tope_no_ejecuta_ninguna_herramienta():
     backend = BackendFalso()
-    with pytest.raises(ErrorAgente, match="6 herramientas"):
-        atender(respuesta_herramientas(REGISTRAR, *[POLITICA] * 6), backend=backend, clasificacion=NEGATIVA)
+    with pytest.raises(ErrorAgente, match="8 herramientas"):
+        atender(respuesta_herramientas(REGISTRAR, *[POLITICA] * 8), backend=backend, clasificacion=NEGATIVA)
     assert backend.casos == []
 
 

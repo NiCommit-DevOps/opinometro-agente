@@ -1,0 +1,44 @@
+{
+  "id": 1,
+  "conversacion_id": 1,
+  "mensaje": "¿Hasta qué hora es el check-out?",
+  "ruta": "consultas",
+  "estado": "RESPONDIDO",
+  "creada_en": "2026-12-08T09:41:48.980970-04:00",
+  "confianza_ruta": 1,
+  "respuesta": "Según la política de check-in y check-out, el check-out es hasta las 12:00.",
+  "tokens_entrada": 1251,
+  "tokens_salida": 201,
+  "costo_usd": 0.000878,
+  "pasos": [
+    {
+      "orden": 1,
+      "tipo": "RUTA",
+      "nombre": "consultas",
+      "nivel": null,
+      "entrada": null,
+      "resultado": {
+        "motivo": "Pregunta por el horario de check-out del hotel.",
+        "destino": "consultas",
+        "confianza": 1
+      },
+      "duracion_ms": 4641,
+      "creado_en": "2026-12-08T09:41:53.638172-04:00"
+    },
+    {
+      "orden": 2,
+      "tipo": "HERRAMIENTA",
+      "nombre": "consultar_politica",
+      "nivel": "AUTOMATICO",
+      "entrada": {
+        "seccion": "check_in_out"
+      },
+      "resultado": {
+        "texto": "- El check-in es desde las 14:00 y el check-out, hasta las 12:00.\n- Se pide un documento de identidad vigente al llegar.\n- La salida tardía, hasta las 15:00, depende de la disponibilidad y se solicita en recepción.",
+        "seccion": "check_in_out"
+      },
+      "duracion_ms": 0,
+      "creado_en": "2026-12-08T09:41:59.446327-04:00"
+    }
+  ]
+}

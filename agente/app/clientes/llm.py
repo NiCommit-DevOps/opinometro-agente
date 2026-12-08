@@ -23,7 +23,7 @@ from app.config import Config, cargar_config
 T = TypeVar("T", bound=BaseModel)
 Mensajes = str | list[dict[str, Any]]
 
-INTENTOS = 3  # el plan gratuito limita las llamadas por minuto
+INTENTOS = 5  # el plan gratuito limita las llamadas y a veces Gemini está saturado
 
 # Precio del plan de pago, en dólares por millón de tokens (entrada, salida). Solo para estimar:
 # en el plan gratuito no se cobra.

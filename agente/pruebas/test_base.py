@@ -72,7 +72,7 @@ def test_sin_llave_explica_que_hacer(monkeypatch):
 
 def test_el_cliente_tiene_tiempo_limite_y_reintentos():
     opciones = opciones_http(CONFIG)
-    assert (opciones.timeout, opciones.retry_options.attempts) == (60_000, 3)
+    assert (opciones.timeout, opciones.retry_options.attempts) == (60_000, 5)
 
 
 def test_completar_usa_el_modelo_principal_y_mide_el_costo():

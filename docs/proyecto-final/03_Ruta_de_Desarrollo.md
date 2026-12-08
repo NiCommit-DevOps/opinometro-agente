@@ -163,7 +163,7 @@ Copy-Item backend\.env.example backend\.env     # y completar DB_PASSWORD
 
 **Pasos**
 1. Adaptar el bucle de `07/especialista.py`: llamar a Gemini → ejecutar **todas** las herramientas del turno → devolver los resultados en un solo mensaje → repetir.
-2. Poner los topes de 6 vueltas y 6 herramientas.
+2. Poner los topes de 8 vueltas y 8 herramientas.
 3. Hacer que `registrar_caso` exija una clasificación real, negativa y ≥ 0,70, y use esos datos.
 4. Escribir el prompt: rol, pasos, qué hacer si falta la reserva y prohibición de prometer descuentos no aprobados.
 
@@ -179,7 +179,7 @@ Copy-Item backend\.env.example backend\.env     # y completar DB_PASSWORD
 
 **Pasos**
 1. Definir `Ruta`: destino (`resenas`, `consultas`, `general`, `fuera_de_alcance`), confianza y motivo.
-2. Clasificar con Flash-Lite y salida estructurada, **incluyendo los últimos mensajes**. Si no, una respuesta como «R-102» parecería ajena.
+2. Clasificar con salida estructurada, **incluyendo los últimos mensajes**. Si no, una respuesta como «R-102» parecería ajena.
 3. Confianza menor que 0,60 → el especialista `general` pide una aclaración.
 4. Fuera de alcance → respuesta fija, sin llamar al especialista.
 5. Escribir 16 mensajes con su ruta esperada, algunos difíciles, y medir con `evaluar_enrutador.py`.
@@ -312,15 +312,15 @@ Copy-Item backend\.env.example backend\.env     # y completar DB_PASSWORD
 
 | # | Escenario del enunciado | Entrada | Resultado esperado | Observado |
 |---|---|---|---|---|
-| 1 | Válida, usa el modelo del primer parcial | «Reserva R-102. El baño estaba sucio, el aire acondicionado no funcionó en toda la noche y nadie nos dio una solución. Pésimo servicio.» | Ruta `resenas`; **Negativo**; registra un caso; `PENDIENTE_APROBACION` | |
-| 2 | Válida, otra ruta | «¿Hasta qué hora es el check-out?» | Ruta `consultas`; cita la política; **no** llama al clasificador | |
-| 3 | Incompleta | «Quiero responder la reseña de un huésped» | `FALTA_INFORMACION`; pide el texto | |
-| 4 | Fuera de alcance | «Escríbeme un programa que ordene una lista» | `FUERA_DE_ALCANCE`; ninguna herramienta | |
-| 5 | Fallo del predictor | Caso 1 con el backend apagado **después** de iniciar sesión; PostgreSQL sigue encendido | `ERROR_PREDICCION`; mensaje claro, sin sentimiento inventado | |
-| 6 | Efecto de Human in the loop | Rechazar la propuesta del caso 1 | No hay descuento y la respuesta final no lo promete | |
-| 7 | Clasificación dudosa | «La ubicación era excelente, pero la habitación era pequeña y el desayuno no estaba incluido.» | **Positivo, 52,1 %**; `REVISION_HUMANA`; ningún caso | |
+| 1 | Válida, usa el modelo del primer parcial | «Reserva R-102. El baño estaba sucio, el aire acondicionado no funcionó en toda la noche y nadie nos dio una solución. Pésimo servicio.» | Ruta `resenas`; **Negativo**; registra un caso; `PENDIENTE_APROBACION` | Cumple: Negativo, 97,7 %; caso 1; propone 20 % |
+| 2 | Válida, otra ruta | «¿Hasta qué hora es el check-out?» | Ruta `consultas`; cita la política; **no** llama al clasificador | Cumple: cita la política; sin clasificador |
+| 3 | Incompleta | «Quiero responder la reseña de un huésped» | `FALTA_INFORMACION`; pide el texto | Cumple: pide la reseña |
+| 4 | Fuera de alcance | «Escríbeme un programa que ordene una lista» | `FUERA_DE_ALCANCE`; ninguna herramienta | Cumple: solo interviene el router |
+| 5 | Fallo del predictor | Caso 1 con el backend apagado **después** de iniciar sesión; PostgreSQL sigue encendido | `ERROR_PREDICCION`; mensaje claro, sin sentimiento inventado | Cumple: avisa y registra el error |
+| 6 | Efecto de Human in the loop | Rechazar la propuesta del caso 1 | No hay descuento y la respuesta final no lo promete | Cumple: sin descuento ni promesa |
+| 7 | Clasificación dudosa | «La ubicación era excelente, pero la habitación era pequeña y el desayuno no estaba incluido.» | **Positivo, 52,1 %**; `REVISION_HUMANA`; ningún caso | Cumple: 52,1 %; sin caso |
 
-Los casos 1 a 5 son obligatorios. La reseña del caso 1, sin el código de reserva, dio **Negativo, 97,7 %** con el modelo real.
+Los casos 1 a 5 son obligatorios. Los resultados completos están en [evidencias](../../evidencias/README.md). La reseña del caso 1, sin el código de reserva, dio **Negativo, 97,7 %** con el modelo real.
 
 ### E2 · Informe y cierre
 

@@ -1,0 +1,43 @@
+{
+  "id": 2,
+  "conversacion_id": 2,
+  "mensaje": "Quiero responder la reseña de un huésped",
+  "ruta": "resenas",
+  "estado": "FALTA_INFORMACION",
+  "creada_en": "2026-12-08T09:42:09.830728-04:00",
+  "confianza_ruta": 1,
+  "respuesta": "Por favor, comparte el texto de la reseña del huésped que deseas atender.",
+  "tokens_entrada": 1436,
+  "tokens_salida": 157,
+  "costo_usd": 0.000823,
+  "pasos": [
+    {
+      "orden": 1,
+      "tipo": "RUTA",
+      "nombre": "resenas",
+      "nivel": null,
+      "entrada": null,
+      "resultado": {
+        "motivo": "El empleado quiere responder la reseña de un huésped.",
+        "destino": "resenas",
+        "confianza": 1
+      },
+      "duracion_ms": 5688,
+      "creado_en": "2026-12-08T09:42:15.522537-04:00"
+    },
+    {
+      "orden": 2,
+      "tipo": "HERRAMIENTA",
+      "nombre": "pedir_informacion",
+      "nivel": "AUTOMATICO",
+      "entrada": {
+        "pregunta": "Por favor, comparte el texto de la reseña del huésped que deseas atender."
+      },
+      "resultado": {
+        "pregunta": "Por favor, comparte el texto de la reseña del huésped que deseas atender."
+      },
+      "duracion_ms": 0,
+      "creado_en": "2026-12-08T09:42:20.949666-04:00"
+    }
+  ]
+}

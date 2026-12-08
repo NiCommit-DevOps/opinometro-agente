@@ -16,8 +16,8 @@ from app.patrones.human_in_the_loop.puerta_humana import PuertaDiferida
 from app.patrones.human_in_the_loop.punto_de_control import Llamada, PuntoDeControl
 from app.traza import Traza
 
-MAX_VUELTAS = 6
-MAX_HERRAMIENTAS = 6
+MAX_VUELTAS = 8
+MAX_HERRAMIENTAS = 8
 
 
 class ErrorAgente(RuntimeError):
