@@ -2,7 +2,7 @@
 
 Proyecto final de Tópicos y Programación Avanzada. Agrega un agente de inteligencia artificial a Opinómetro, el clasificador de reseñas de hoteles del primer parcial.
 
-**Estado:** en desarrollo. Por ahora funcionan Opinómetro (primer parcial) y, en el backend, el inicio de sesión, los casos y las compensaciones.
+**Estado:** en desarrollo. Por ahora funcionan Opinómetro (primer parcial) y, en el backend, el inicio de sesión, los casos y las compensaciones. El agente tiene lista su base.
 
 ## Proyecto base
 
@@ -22,6 +22,7 @@ El primer commit incorpora ese código; todo lo demás es del proyecto final.
 | Carpeta | Contenido |
 |---|---|
 | `backend/` | `api/`, `src/`, `data/` y `notebooks/` del primer parcial; `app/` es lo nuevo |
+| `agente/` | Servicio del agente de IA |
 | `base_datos/` | Scripts SQL de PostgreSQL |
 | `frontend/` | Interfaz del primer parcial |
 | `docs/proyecto-final/` | Documentación del proyecto final |
@@ -34,6 +35,8 @@ Requiere Python 3.12 y PostgreSQL 18. Desde la raíz del repositorio:
 python -m venv backend\.venv
 .\backend\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
 .\backend\.venv\Scripts\python.exe -m nltk.downloader -d backend\.venv\nltk_data stopwords
+python -m venv agente\.venv
+.\agente\.venv\Scripts\python.exe -m pip install -r agente\requirements.txt
 ```
 
 ### Base de datos
@@ -51,12 +54,23 @@ Por último, crea los usuarios iniciales:
 .\iniciar.ps1 semilla
 ```
 
+### Llave de Claude
+
+El agente necesita una llave de la API de Anthropic con saldo. Copia el archivo de ejemplo y pégala en `ANTHROPIC_API_KEY`:
+
+```powershell
+Copy-Item agente\.env.example agente\.env
+```
+
+Para comprobarla, desde `agente\`: `.\.venv\Scripts\python.exe -m app.clientes.llm`. Hace dos llamadas de costo mínimo.
+
 ## Ejecución
 
 Cada comando en su propia terminal:
 
 ```powershell
 .\iniciar.ps1 backend     # http://127.0.0.1:8000/docs
+.\iniciar.ps1 agente      # http://127.0.0.1:8001/docs
 .\iniciar.ps1 frontend    # http://127.0.0.1:5173
 ```
 
@@ -68,4 +82,4 @@ Si PowerShell bloquea el script: `powershell -ExecutionPolicy Bypass -File .\ini
 .\iniciar.ps1 tests
 ```
 
-Usan la base `opinometro_pruebas`, para no alterar los datos de la demostración.
+Las del backend usan la base `opinometro_pruebas`, para no alterar los datos de la demostración. Las del agente no usan internet ni la llave.

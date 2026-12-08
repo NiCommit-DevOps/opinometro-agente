@@ -1,0 +1,9 @@
+fastapi==0.162.0
+uvicorn==0.54.0
+anthropic==2.18.0
+pydantic==2.14.4
+python-dotenv==1.2.4
+
+# Pruebas
+pytest==9.2.0
+httpx==0.28.1

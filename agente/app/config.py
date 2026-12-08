@@ -1,0 +1,42 @@
+"""Configuración del agente, leída de agente/.env o del entorno."""
+
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+RAIZ = Path(__file__).resolve().parent.parent
+load_dotenv(RAIZ / ".env")
+
+
+def leer(nombre: str, por_defecto: str = "") -> str:
+    """Devuelve una variable de entorno; si falta o está vacía, el valor por defecto."""
+    return os.getenv(nombre, "").strip() or por_defecto
+
+
+@dataclass(frozen=True)
+class Config:
+    """Valores que necesita el agente para hablar con Claude."""
+
+    api_key: str
+    modelo: str
+    modelo_rapido: str
+    esfuerzo: str = "medium"
+    tiempo_limite: float = 60  # segundos por intento
+
+
+def cargar_config() -> Config:
+    api_key = leer("ANTHROPIC_API_KEY")
+    if not api_key:
+        raise RuntimeError("Falta ANTHROPIC_API_KEY. Copia agente/.env.example como agente/.env y pega tu llave.")
+    return Config(
+        api_key=api_key,
+        modelo=leer("MODELO", "claude-sonnet-5-5"),
+        modelo_rapido=leer("MODELO_RAPIDO", "claude-haiku-5-5"),
+    )
+
+
+def origenes_permitidos() -> list[str]:
+    texto = leer("ORIGENES_PERMITIDOS", "http://127.0.0.1:5173,http://localhost:5173")
+    return [origen.strip() for origen in texto.split(",") if origen.strip()]
