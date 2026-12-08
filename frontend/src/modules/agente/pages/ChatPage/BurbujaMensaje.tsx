@@ -5,7 +5,7 @@ import { EstadoBadge } from './EstadoBadge'
 
 /** El contenido se muestra como texto, nunca como HTML: proviene de un modelo. */
 export function BurbujaMensaje({ mensaje }: { mensaje: MensajeChat }) {
-  const { role, content, atencion } = mensaje
+  const { role, content, atencion, decidida } = mensaje
   const esUsuario = role === 'user'
 
   return (
@@ -20,7 +20,7 @@ export function BurbujaMensaje({ mensaje }: { mensaje: MensajeChat }) {
       </p>
       {atencion && (
         <div className="flex flex-wrap gap-1.5">
-          <EstadoBadge estado={atencion.estado} />
+          {decidida ? <Badge>Ya se decidió</Badge> : <EstadoBadge estado={atencion.estado} />}
           {atencion.ruta && <Badge>Ruta: {NOMBRE_RUTA[atencion.ruta]}</Badge>}
         </div>
       )}

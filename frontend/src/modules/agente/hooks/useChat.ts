@@ -5,6 +5,8 @@ import type { Atencion, Mensaje } from '../models/mensaje'
 export interface MensajeChat extends Mensaje {
   /** Solo en las respuestas recibidas en esta pestaña. */
   atencion?: Atencion
+  /** Esperaba a un administrador, que ya decidió. */
+  decidida?: boolean
 }
 
 export interface Chat {

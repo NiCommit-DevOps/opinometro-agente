@@ -17,6 +17,13 @@ export function Modal({ titulo, alCerrar, children }: Props) {
     return () => elemento?.close()
   }, [])
 
+  /** El navegador puede cerrarlo por su cuenta; si la página no lo permite, se vuelve a abrir. */
+  function alCerrarse() {
+    if (dialogo.current?.open) return
+    alCerrar()
+    setTimeout(() => dialogo.current?.showModal())
+  }
+
   return (
     <dialog
       ref={dialogo}
@@ -25,6 +32,7 @@ export function Modal({ titulo, alCerrar, children }: Props) {
         evento.preventDefault()
         alCerrar()
       }}
+      onClose={alCerrarse}
       className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-xl border border-linea bg-panel p-6 text-tinta backdrop:bg-black/60"
     >
       <h2 id={idTitulo} className="mb-4 text-lg font-bold">

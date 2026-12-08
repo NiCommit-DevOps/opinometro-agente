@@ -2,6 +2,7 @@ import axios from 'axios'
 import { type ReactNode, useEffect, useState } from 'react'
 import useSWR, { useSWRConfig } from 'swr'
 import { mensajeDeError } from '@/core/api/error-handler'
+import { INTERVALO_MS } from '../hooks/useAprobaciones'
 import { type Chat, ChatContext } from '../hooks/useChat'
 import type { Atencion, Conversacion, Mensaje } from '../models/mensaje'
 import { enviarMensaje, obtenerConversacion, rutaConversacion } from '../services/agente'
@@ -30,6 +31,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const [enEspera, setEnEspera] = useState<string | null>(null)
   const [errorEnvio, setErrorEnvio] = useState<string | null>(null)
   const { conversacionId, atenciones } = guardado
+  const estaPendiente = (posicion: number) => atenciones[posicion]?.estado === 'PENDIENTE_APROBACION'
 
   useEffect(() => sessionStorage.setItem(CLAVE, JSON.stringify(guardado)), [guardado])
 
@@ -37,6 +39,8 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     conversacionId === null ? null : rutaConversacion(conversacionId),
     obtenerConversacion,
     {
+      // Mientras un administrador decide, consulta si ya llegó la respuesta final.
+      refreshInterval: (actual) => (actual && estaPendiente(actual.historial.length - 1) ? INTERVALO_MS : 0),
       onError: (fallo) => {
         if (axios.isAxiosError(fallo) && fallo.response?.status === 404) empezarDeNuevo()
       },
@@ -46,7 +50,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const historial = conversacion?.historial ?? []
   const cargando = conversacionId !== null && !conversacion
   const enviando = enEspera !== null
-  const esperaDecision = atenciones[historial.length - 1]?.estado === 'PENDIENTE_APROBACION'
+  const esperaDecision = estaPendiente(historial.length - 1)
 
   function empezarDeNuevo(texto = '') {
     setGuardado(VACIO)
@@ -91,7 +95,11 @@ export function ChatProvider({ children }: { children: ReactNode }) {
 
   const chat: Chat = {
     mensajes: [
-      ...historial.map((mensaje, i) => ({ ...mensaje, atencion: atenciones[i] })),
+      ...historial.map((mensaje, i) => ({
+        ...mensaje,
+        atencion: atenciones[i],
+        decidida: estaPendiente(i) && i < historial.length - 1,
+      })),
       ...(enEspera !== null ? [{ role: 'user' as const, content: enEspera }] : []),
     ],
     clasificacion: conversacion?.clasificacion ?? null,
