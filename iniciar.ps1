@@ -5,6 +5,18 @@ $ErrorActionPreference = 'Stop'
 $backend = Join-Path $PSScriptRoot 'backend'
 $agente = Join-Path $PSScriptRoot 'agente'
 
+# El frontend usa Node, no Python
+if ($Modo -eq 'frontend') {
+    $frontend = Join-Path $PSScriptRoot 'frontend'
+    if (-not (Test-Path -LiteralPath (Join-Path $frontend 'node_modules'))) {
+        throw 'Faltan las dependencias del frontend. Ejecuta: npm install --prefix frontend'
+    }
+    Push-Location -LiteralPath $frontend
+    try { & npm.cmd run dev }
+    finally { Pop-Location }
+    exit $LASTEXITCODE
+}
+
 function Get-Python([string]$Servicio) {
     $ruta = Join-Path $Servicio '.venv\Scripts\python.exe'
     if (-not (Test-Path -LiteralPath $ruta)) {
@@ -26,7 +38,6 @@ try {
     switch ($Modo) {
         'backend'  { & $python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 }
         'agente'   { & $python -m uvicorn app.main:app --host 127.0.0.1 --port 8001 }
-        'frontend' { & $python -m http.server 5173 --bind 127.0.0.1 --directory (Join-Path $PSScriptRoot 'frontend') }
         'semilla'  { & $python -m app.semilla }
         'tests'    {
             Write-Host '--- Backend ---'

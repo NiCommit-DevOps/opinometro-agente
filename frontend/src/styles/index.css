@@ -1,0 +1,42 @@
+@import 'tailwindcss';
+
+/* Colores de Opinómetro, tomados del primer parcial */
+@theme {
+  --font-sans: 'Manrope Variable', sans-serif;
+
+  --color-fondo: #0c1114;
+  --color-panel: #131c20;
+  --color-relieve: #1c282d;
+  --color-linea: #2b383d;
+  --color-tinta: #f2efe6;
+  --color-tenue: #9aabae;
+  --color-menta: #80e5cf;
+  --color-coral: #ff967f;
+  --color-ambar: #f3c969;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-fondo text-tinta antialiased;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-menta);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

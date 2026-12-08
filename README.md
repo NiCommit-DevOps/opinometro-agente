@@ -2,7 +2,7 @@
 
 Proyecto final de Tópicos y Programación Avanzada. Agrega un agente de inteligencia artificial a Opinómetro, el clasificador de reseñas de hoteles del primer parcial.
 
-**Estado:** en desarrollo. Por ahora funcionan Opinómetro (primer parcial) y, en el backend, el inicio de sesión, los casos y las compensaciones. El agente ya atiende mensajes por su API, guarda la traza y espera la aprobación de un administrador para aplicar un descuento.
+**Estado:** en desarrollo. Por ahora funcionan Opinómetro (primer parcial) y, en el backend, el inicio de sesión, los casos y las compensaciones. El agente ya atiende mensajes por su API, guarda la traza y espera la aprobación de un administrador para aplicar un descuento. La interfaz en React está en construcción.
 
 ## Proyecto base
 
@@ -13,9 +13,9 @@ Este repositorio es individual e independiente. El modelo y su API provienen del
 | Proyecto | Opinómetro (`proyecto_nlp_cascada`) |
 | Versión | `entrega-final`, commit `b168e0c` |
 | Autores | Keny (datos y NLP), Nicolás (modelo), KAO (API) y Angela (frontend) |
-| Código reutilizado | `frontend/` y, dentro de `backend/`, las carpetas `api/`, `src/`, `data/` y `notebooks/` |
+| Código reutilizado | Dentro de `backend/`, las carpetas `api/`, `src/`, `data/` y `notebooks/` |
 
-El primer commit incorpora ese código; todo lo demás es del proyecto final.
+El primer commit incorpora ese código, junto con la interfaz original, que luego se reemplazó por una en React. Todo lo demás es del proyecto final.
 
 ## Estructura
 
@@ -24,12 +24,12 @@ El primer commit incorpora ese código; todo lo demás es del proyecto final.
 | `backend/` | `api/`, `src/`, `data/` y `notebooks/` del primer parcial; `app/` es lo nuevo |
 | `agente/` | Servicio del agente de IA |
 | `base_datos/` | Scripts SQL de PostgreSQL |
-| `frontend/` | Interfaz del primer parcial |
+| `frontend/` | Interfaz en React |
 | `docs/proyecto-final/` | Documentación del proyecto final |
 
 ## Instalación en Windows
 
-Requiere Python 3.12 y PostgreSQL 18. Desde la raíz del repositorio:
+Requiere Python 3.12, PostgreSQL 18 y Node.js 24. Desde la raíz del repositorio:
 
 ```powershell
 python -m venv backend\.venv
@@ -37,6 +37,7 @@ python -m venv backend\.venv
 .\backend\.venv\Scripts\python.exe -m nltk.downloader -d backend\.venv\nltk_data stopwords
 python -m venv agente\.venv
 .\agente\.venv\Scripts\python.exe -m pip install -r agente\requirements.txt
+npm install --prefix frontend
 ```
 
 ### Base de datos
