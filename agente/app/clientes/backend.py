@@ -16,6 +16,10 @@ class ResenaInvalida(ValueError):
     """El servicio funciona, pero rechazó el texto."""
 
 
+class ErrorBackend(RuntimeError):
+    """El backend no pudo completar una operación."""
+
+
 class Prediccion(BaseModel):
     """Lo que el agente usa de la respuesta de /predict."""
 
@@ -44,3 +48,16 @@ class ClienteBackend:
             raise ErrorPrediccion(f"Falló /predict ({type(error).__name__}).") from error
         except ValidationError as error:
             raise ErrorPrediccion("/predict no devolvió una predicción real.") from error
+
+    def registrar_caso(self, token: str, datos: dict) -> int:
+        """Abre un caso a nombre del dueño del token y devuelve su número."""
+        try:
+            respuesta = self._http.post("/casos", json=datos, headers={"Authorization": f"Bearer {token}"})
+            respuesta.raise_for_status()
+            return int(respuesta.json()["id"])
+        except httpx.HTTPStatusError as error:
+            raise ErrorBackend(f"El caso no se registró (error {error.response.status_code}).") from error
+        except httpx.TimeoutException as error:
+            raise ErrorBackend("El backend tardó demasiado: no se sabe si el caso se registró. No reintentes.") from error
+        except (httpx.HTTPError, ValueError, KeyError) as error:
+            raise ErrorBackend("El caso no se registró: el backend no está disponible.") from error

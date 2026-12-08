@@ -228,7 +228,7 @@ Copy-Item backend\.env.example backend\.env     # y completar DB_PASSWORD
 **Archivos:** `pruebas/`.
 
 **Pasos**
-1. Adaptar `ClienteGuion` de `patrones-agenticos/comun/pruebas.py`.
+1. Usar `ClienteGuion`, ya adaptado de `patrones-agenticos/comun/pruebas.py` en A3.
 2. Simular el backend con `httpx.MockTransport`.
 3. Probar los siete escenarios de la matriz, los topes, el modo simulado y la doble decisión.
 

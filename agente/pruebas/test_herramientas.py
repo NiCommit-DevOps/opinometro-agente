@@ -28,6 +28,7 @@ def armar(respuesta=NEGATIVA, estado=200, error=None):
 
     contexto = Contexto(
         backend=ClienteBackend("http://backend", httpx.MockTransport(responder)),
+        token="token-de-prueba",
         mensajes_usuario=["Hola", f"Reserva R-102. {RESENA}"],
     )
     registro = RegistroHerramientas([clasificar_sentimiento.crear(contexto), consultar_politica.crear()])
