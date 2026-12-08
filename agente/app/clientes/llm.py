@@ -31,6 +31,10 @@ MODELOS_CON_FALLBACK = ("claude-sonnet-5-5",)
 BETA_FALLBACK = "server-side-fallback-2026-07-01"
 
 
+class RespuestaIncompleta(RuntimeError):
+    """La salida estructurada llegó cortada."""
+
+
 class RespuestaRechazada(RuntimeError):
     """El modelo declinó responder (stop_reason == "refusal")."""
 
@@ -86,7 +90,10 @@ class ClienteLLM:
     ) -> T:
         """Llama a Claude y devuelve la respuesta como objeto `esquema` ya validado."""
         p = self._parametros(mensajes, sistema, None, modelo, esfuerzo, max_tokens)
-        return self._revisar(self._sdk.beta.messages.parse(output_format=esquema, **p)).parsed_output
+        objeto = self._revisar(self._sdk.beta.messages.parse(output_format=esquema, **p)).parsed_output
+        if objeto is None:
+            raise RespuestaIncompleta("Claude no devolvió una respuesta completa.")
+        return objeto
 
     def _parametros(
         self,

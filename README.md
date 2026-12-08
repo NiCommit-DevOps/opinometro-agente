@@ -2,7 +2,7 @@
 
 Proyecto final de Tópicos y Programación Avanzada. Agrega un agente de inteligencia artificial a Opinómetro, el clasificador de reseñas de hoteles del primer parcial.
 
-**Estado:** en desarrollo. Por ahora funcionan Opinómetro (primer parcial) y, en el backend, el inicio de sesión, los casos y las compensaciones. El agente tiene lista su base.
+**Estado:** en desarrollo. Por ahora funcionan Opinómetro (primer parcial) y, en el backend, el inicio de sesión, los casos y las compensaciones. El agente ya enruta y atiende mensajes, pero aún no tiene API.
 
 ## Proyecto base
 

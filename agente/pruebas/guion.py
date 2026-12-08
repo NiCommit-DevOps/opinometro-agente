@@ -30,6 +30,14 @@ class ClienteGuion:
         self.config = SimpleNamespace(modelo="modelo-principal", modelo_rapido="modelo-rapido")
 
     def completar(self, mensajes: list[dict], **opciones: Any) -> Any:
-        self.llamadas.append({"mensajes": list(mensajes), **opciones})
+        return self._siguiente(list(mensajes), opciones)
+
+    def estructurado(self, esquema: type, mensajes: str, **opciones: Any) -> Any:
+        respuesta = self._siguiente(mensajes, opciones)
+        assert isinstance(respuesta, esquema), f"Se esperaba un {esquema.__name__}."
+        return respuesta
+
+    def _siguiente(self, mensajes: Any, opciones: dict) -> Any:
+        self.llamadas.append({"mensajes": mensajes, **opciones})
         assert self._respuestas, "ClienteGuion se quedó sin respuestas."
         return self._respuestas.pop(0)
