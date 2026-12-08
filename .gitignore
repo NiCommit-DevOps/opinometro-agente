@@ -1,0 +1,10 @@
+__pycache__/
+.ipynb_checkpoints/
+*.pyc
+.env
+venv/
+.venv/
+.pytest_cache/
+nltk_data/
+node_modules/
+dist/
