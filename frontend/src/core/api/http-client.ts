@@ -20,7 +20,6 @@ function crearCliente(baseURL: string, timeout: number): AxiosInstance {
   })
 
   cliente.interceptors.response.use(undefined, (error: unknown) => {
-    // Solo si la petición llevaba token: un 401 del login es una contraseña incorrecta.
     if (axios.isAxiosError(error) && error.response?.status === 401 && error.config?.headers.Authorization) {
       borrarToken()
       alVencer()

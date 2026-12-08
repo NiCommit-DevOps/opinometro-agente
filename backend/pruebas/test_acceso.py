@@ -55,6 +55,21 @@ def test_datos_invalidos_responden_422(cliente, cuerpo):
     assert cliente.post("/auth/login", json=cuerpo).status_code == 422
 
 
+# ---------- POST /auth/sesion ----------
+
+def test_la_sesion_sin_contrasena_entra_como_administrador(cliente, recepcionista, admin):
+    r = cliente.post("/auth/sesion")
+    assert r.status_code == 200
+    yo = ver_yo(cliente, r.json()["token"])
+    assert (yo.status_code, yo.json()["rol"]) == (200, "ADMIN")
+
+
+def test_sin_administrador_la_sesion_avisa_que_falta_la_semilla(cliente, recepcionista):
+    r = cliente.post("/auth/sesion")
+    assert r.status_code == 503
+    assert "semilla" in r.json()["detail"]
+
+
 # ---------- GET /auth/yo ----------
 
 def test_yo_devuelve_al_dueno_del_token(cliente, recepcionista):

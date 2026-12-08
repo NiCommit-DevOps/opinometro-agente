@@ -40,7 +40,7 @@ export function initAgent() {
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape') close(); });
   window.addEventListener('message', (event) => {
     if (event.origin !== location.origin || !frame || event.source !== frame.contentWindow) return;
-    // El chat avisa cuándo puede recibir la reseña: antes quizá haya que iniciar sesión.
+    // El chat avisa cuándo puede recibir la reseña.
     if (event.data?.tipo === 'opinometro:listo') sendReview();
     if (event.data?.tipo === 'opinometro:recibida') pendingReview = null;
     if (event.data?.tipo === 'opinometro:cerrar') close();

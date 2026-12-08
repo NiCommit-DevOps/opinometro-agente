@@ -78,7 +78,7 @@ Cada comando en su propia terminal:
 .\iniciar.ps1 frontend    # http://127.0.0.1:5173
 ```
 
-Abre <http://127.0.0.1:5173>. Analizar reseñas no requiere cuenta; para hablar con el agente, pulsa la bolita y entra con el correo y la clave de `backend\.env`: `ADMIN_*` para el administrador o `RECEPCION_*` para el recepcionista.
+Abre <http://127.0.0.1:5173>. No hay que iniciar sesión: la web entra sola como administrador. Para hablar con el agente, pulsa la bolita.
 
 Si PowerShell bloquea el script: `powershell -ExecutionPolicy Bypass -File .\iniciar.ps1 backend`.
 

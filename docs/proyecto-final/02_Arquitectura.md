@@ -122,7 +122,7 @@ Se ejecuta con `uvicorn app.main:app --port 8000`.
 |---|---|---|---|
 | `GET /status`, `GET /metrics`, `GET /ejemplos` | Público | CU02 | Base |
 | `POST /predict`, `POST /predict/lote` | Público | CU02, CU03 | Base |
-| `POST /auth/login`, `GET /auth/yo` | Público / con sesión | CU01 | Nuevo |
+| `POST /auth/sesion`, `POST /auth/login`, `GET /auth/yo` | Público / público / con sesión | CU01 | Nuevo |
 | `POST /casos` | A, RC | CU03 | Nuevo |
 | `GET /casos`, `GET /casos/{id}` | A, RC | CU06 | Nuevo |
 | `POST /casos/{id}/compensacion` | **Solo A** | CU05 | Nuevo |
@@ -294,7 +294,7 @@ sequenceDiagram
     G-->>F: RESPONDIDO
 ```
 
-El backend exige el rol ADMIN para compensar. Aunque el agente fallara, el token de un recepcionista recibiría 403: **la aprobación está protegida en dos servicios**.
+El backend exige el rol ADMIN para compensar. La web usa siempre al administrador (`POST /auth/sesion`), pero aunque el agente fallara, el token de un recepcionista recibiría 403: **la aprobación está protegida en dos servicios**.
 
 ## 4. Frontend (`frontend/`)
 
@@ -316,8 +316,7 @@ frontend/
     │   ├── acceso/                  → CU01
     │   │   ├── models/  services/
     │   │   ├── context/AuthContext.tsx
-    │   │   ├── components/ProtectedRoute.tsx
-    │   │   └── pages/LoginPage/
+    │   │   └── components/ProtectedRoute.tsx
     │   ├── agente/                  → CU03, CU04, CU05, CU07
     │   │   ├── models/              → mensaje, ejecucion, aprobacion
     │   │   ├── services/            → agente, ejecucion, aprobacion
@@ -341,7 +340,6 @@ Las rutas de React van después de `/agente.html#`; `/` es la página del primer
 
 | Ruta | Página | Rol |
 |---|---|---|
-| `/login` | LoginPage | Público |
 | `/agente` | ChatPage | A, RC |
 | `/aprobaciones` | AprobacionesPage | A |
 | `/casos` | CasosPage | A, RC |

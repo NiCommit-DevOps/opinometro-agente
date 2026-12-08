@@ -19,7 +19,7 @@ Opinómetro clasifica reseñas de hoteles como positivas o negativas. El agente 
 | **Modelo de lenguaje** | `gemini-3.5-flash-lite`, de Google |
 | **Fuera del alcance** | Reservas, pagos y temas ajenos al hotel |
 
-El recepcionista conversa con el agente. El administrador puede hacer lo mismo y, además, decide los descuentos.
+El personal del hotel conversa con el agente y decide los descuentos en la pantalla Aprobaciones. Como la demostración es local, la web entra sola como administrador, sin pedir contraseña.
 
 ## 2. Flujo del agente
 

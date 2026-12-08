@@ -24,6 +24,8 @@ Detalla los 7 casos de uso definidos en [01_Definicion_del_Proyecto.md](01_Defin
 
 ## CU01 – Iniciar y cerrar sesión
 
+> **Cambio:** la web ya no pide contraseña. Obtiene un token de administrador con `POST /auth/sesion`, y todas las pantallas quedan disponibles. Los roles y `POST /auth/login` siguen en el servidor, pero la web no los usa.
+
 **Actor:** Administrador (A), Recepcionista (RC)
 
 **Prioridad:** Alta

@@ -1,6 +1,5 @@
-import { Outlet, Route, Routes } from 'react-router'
-import { ProtectedRoute, RedirigirAlInicio } from '@/modules/acceso/components/ProtectedRoute'
-import { LoginPage } from '@/modules/acceso/pages/LoginPage/LoginPage.view'
+import { Navigate, Outlet, Route, Routes } from 'react-router'
+import { ProtectedRoute } from '@/modules/acceso/components/ProtectedRoute'
 import { ChatProvider } from '@/modules/agente/context/ChatContext'
 import { AprobacionesPage } from '@/modules/agente/pages/AprobacionesPage/AprobacionesPage.view'
 import { ChatPage } from '@/modules/agente/pages/ChatPage/ChatPage.view'
@@ -12,7 +11,6 @@ import { ProtectedLayout } from '@/shared/components/layout/ProtectedLayout'
 export default function App() {
   return (
     <Routes>
-      <Route path="/login" element={<LoginPage />} />
       <Route element={<ProtectedRoute />}>
         <Route
           element={
@@ -26,12 +24,10 @@ export default function App() {
             <Route path="/agente" element={<ChatPage />} />
             <Route path="/casos" element={<CasosPage />} />
             <Route path="/ejecuciones/:id" element={<TrazaPage />} />
-            <Route element={<ProtectedRoute rol="ADMIN" />}>
-              <Route path="/aprobaciones" element={<AprobacionesPage />} />
-            </Route>
+            <Route path="/aprobaciones" element={<AprobacionesPage />} />
           </Route>
         </Route>
-        <Route path="*" element={<RedirigirAlInicio />} />
+        <Route path="*" element={<Navigate to="/agente" replace />} />
       </Route>
     </Routes>
   )
